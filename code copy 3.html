@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <title>Smart AI Attendance - Login</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+    rel="stylesheet" />
+  <link href="https://fonts.googleapis.com" rel="preconnect" />
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&amp;display=swap"
+    rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+    rel="stylesheet" />
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#1313ec",
+            "background-light": "#f6f6f8",
+            "background-dark": "#101022",
+          },
+          fontFamily: {
+            "display": ["Inter"]
+          },
+          borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+        },
+      },
+    }
+  </script>
+</head>
+
+<body
+  class="bg-background-light dark:bg-background-dark font-display min-h-screen flex flex-col text-slate-900 dark:text-slate-100 antialiased overflow-x-hidden">
+  <!-- Navbar -->
+  <nav
+    class="w-full border-b border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-[#101022]/80 backdrop-blur-md sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-16">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 flex items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <span class="material-symbols-outlined text-2xl">face</span>
+          </div>
+          <span class="font-bold text-lg tracking-tight">SmartAI Attendance</span>
+        </div>
+        <div class="hidden md:flex items-center space-x-8">
+          <a class="text-sm font-medium hover:text-primary transition-colors" href="#">How it works</a>
+          <a class="text-sm font-medium hover:text-primary transition-colors" href="#">Security</a>
+          <a class="text-sm font-medium hover:text-primary transition-colors" href="#">Pricing</a>
+          <a href="register.html"
+            class="bg-primary hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-bold transition-all shadow-lg shadow-primary/30">Register
+            Institute</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+  <!-- Main Content Area -->
+  <main class="flex-grow flex items-center justify-center p-4 relative">
+    <!-- Mesh Gradient Background -->
+    <div class="absolute inset-0 pointer-events-none overflow-hidden -z-10">
+      <div
+        class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/20 rounded-full blur-[120px] mix-blend-screen">
+      </div>
+      <div
+        class="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-purple-600/20 rounded-full blur-[120px] mix-blend-screen">
+      </div>
+    </div>
+    <div class="w-full max-w-7xl grid lg:grid-cols-2 gap-8 lg:gap-16 items-center">
+      <!-- Left Side: Features & Hero Content -->
+      <div class="hidden lg:flex flex-col justify-center space-y-8 pr-8">
+        <div class="space-y-4">
+          <div
+            class="inline-flex items-center px-3 py-1 rounded-full border border-primary/30 bg-primary/10 text-primary text-xs font-semibold uppercase tracking-wider w-fit">
+            <span class="material-symbols-outlined text-sm mr-1">verified_user</span>
+            Gemini AI Validation
+          </div>
+          <h1
+            class="text-5xl font-black leading-tight tracking-tight bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent">
+            Secure Access with<br />Next-Gen Face ID
+          </h1>
+          <p class="text-lg text-slate-400 max-w-lg leading-relaxed">
+            Experience the future of attendance. Our AI-powered system ensures 99.9% accuracy with real-time liveness
+            detection and Gemini validation.
+          </p>
+        </div>
+        <!-- Feature Cards -->
+        <div class="grid grid-cols-2 gap-4 mt-8">
+          <!-- Feature 1 -->
+          <div
+            class="p-5 rounded-xl bg-slate-800/40 border border-slate-700/50 backdrop-blur-sm hover:bg-slate-800/60 transition-colors">
+            <div class="w-10 h-10 rounded-lg bg-blue-500/20 flex items-center justify-center text-blue-400 mb-3">
+              <span class="material-symbols-outlined">speed</span>
+            </div>
+            <h3 class="font-bold text-white mb-1">Ultra Fast</h3>
+            <p class="text-sm text-slate-400">Processing in &lt; 100ms for instant entry logs.</p>
+          </div>
+          <!-- Feature 2 -->
+          <div
+            class="p-5 rounded-xl bg-slate-800/40 border border-slate-700/50 backdrop-blur-sm hover:bg-slate-800/60 transition-colors">
+            <div class="w-10 h-10 rounded-lg bg-purple-500/20 flex items-center justify-center text-purple-400 mb-3">
+              <span class="material-symbols-outlined">center_focus_strong</span>
+            </div>
+            <h3 class="font-bold text-white mb-1">High Accuracy</h3>
+            <p class="text-sm text-slate-400">Precision matching even in low light conditions.</p>
+          </div>
+          <!-- Feature 3 -->
+          <div
+            class="col-span-2 p-5 rounded-xl bg-gradient-to-r from-primary/20 to-purple-600/10 border border-primary/20 backdrop-blur-sm">
+            <div class="flex items-start gap-4">
+              <div class="w-10 h-10 rounded-lg bg-primary flex items-center justify-center text-white shrink-0">
+                <span class="material-symbols-outlined">psychology</span>
+              </div>
+              <div>
+                <h3 class="font-bold text-white mb-1">Powered by Gemini</h3>
+                <p class="text-sm text-slate-300">Advanced contextual understanding for anomaly detection and automated
+                  reporting.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Right Side: Login Form -->
+      <div class="w-full max-w-md mx-auto">
+        <div
+          class="bg-white dark:bg-[#16162a] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden relative">
+          <!-- Decorative top bar -->
+          <div class="h-1.5 w-full bg-gradient-to-r from-primary via-purple-500 to-primary"></div>
+          <div class="p-8">
+            <div class="text-center mb-8">
+              <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-2">Welcome Back</h2>
+              <p class="text-slate-500 dark:text-slate-400 text-sm">Sign in to manage your institute dashboard</p>
+            </div>
+            <!-- Role Toggle -->
+            <div class="bg-slate-100 dark:bg-[#111118] p-1 rounded-lg flex mb-8 relative">
+              <div
+                class="w-1/2 h-full absolute top-0 left-0 bg-white dark:bg-[#282839] rounded-md shadow-sm m-1 transition-all duration-300 transform translate-x-0"
+                id="toggle-bg"></div>
+              <label class="flex-1 text-center relative z-10 cursor-pointer group">
+                <input checked="" class="hidden peer" name="role"
+                  onchange="document.getElementById('toggle-bg').style.transform = 'translateX(0)'" type="radio"
+                  value="principal" />
+                <div
+                  class="py-2 text-sm font-medium text-slate-600 dark:text-slate-400 peer-checked:text-primary dark:peer-checked:text-white transition-colors">
+                  Principal
+                </div>
+              </label>
+              <label class="flex-1 text-center relative z-10 cursor-pointer group">
+                <input class="hidden peer" name="role"
+                  onchange="document.getElementById('toggle-bg').style.transform = 'translateX(100%)'" type="radio"
+                  value="faculty" />
+                <div
+                  class="py-2 text-sm font-medium text-slate-600 dark:text-slate-400 peer-checked:text-primary dark:peer-checked:text-white transition-colors">
+                  Faculty
+                </div>
+              </label>
+            </div>
+            <form class="space-y-5">
+              <div>
+                <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5" for="email">Email
+                  Address</label>
+                <div class="relative">
+                  <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <span class="material-symbols-outlined text-slate-400 text-[20px]">mail</span>
+                  </div>
+                  <input
+                    class="block w-full pl-10 pr-3 py-2.5 border border-slate-300 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-[#1c1c27] text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-shadow sm:text-sm"
+                    id="email" placeholder="name@institute.edu" required="" type="email" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5"
+                  for="password">Password</label>
+                <div class="relative">
+                  <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <span class="material-symbols-outlined text-slate-400 text-[20px]">lock</span>
+                  </div>
+                  <input
+                    class="block w-full pl-10 pr-3 py-2.5 border border-slate-300 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-[#1c1c27] text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-shadow sm:text-sm"
+                    id="password" placeholder="••••••••" required="" type="password" />
+                  <div class="absolute inset-y-0 right-0 pr-3 flex items-center cursor-pointer hover:text-slate-300">
+                    <span class="material-symbols-outlined text-slate-400 text-[20px]">visibility</span>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                  <input
+                    class="h-4 w-4 text-primary focus:ring-primary border-slate-300 dark:border-slate-600 rounded bg-slate-50 dark:bg-slate-700 cursor-pointer"
+                    id="remember-me" name="remember-me" type="checkbox" />
+                  <label class="ml-2 block text-sm text-slate-600 dark:text-slate-400 cursor-pointer select-none"
+                    for="remember-me">Remember me</label>
+                </div>
+                <div class="text-sm">
+                  <a class="font-medium text-primary hover:text-blue-400 transition-colors"
+                    href="forgot-password.html">Forgot password?</a>
+                </div>
+              </div>
+              <button
+                onclick="window.location.href=(document.querySelector('input[name=role]:checked').value==='principal' ? 'code copy 4.html' : 'faculty-dashboard.html')"
+                class="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-bold rounded-lg text-white bg-primary hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-all duration-200 shadow-lg shadow-primary/25"
+                type="button">
+                <span class="absolute left-0 inset-y-0 flex items-center pl-3">
+                  <span class="material-symbols-outlined group-hover:translate-x-1 transition-transform">login</span>
+                </span>
+                Sign in to Account
+              </button>
+            </form>
+            <div class="mt-8 pt-6 border-t border-slate-200 dark:border-slate-700/50">
+              <div class="text-center">
+                <p class="text-sm text-slate-500 dark:text-slate-400">
+                  New to the platform?
+                  <a class="font-bold text-primary hover:text-blue-400 transition-colors" href="#">Register your
+                    Institute</a>
+                </p>
+              </div>
+              <div class="mt-6 flex justify-center gap-4 opacity-50 hover:opacity-100 transition-opacity duration-300">
+                <div class="h-8 w-auto grayscale hover:grayscale-0 transition-all cursor-pointer"
+                  data-alt="Partner logo placeholder">
+                  <!-- Simple placeholder svg for logo -->
+                  <svg fill="none" height="32" viewbox="0 0 100 32" xmlns="http://www.w3.org/2000/svg">
+                    <rect fill="#333333" height="32" rx="4" width="100"></rect>
+                    <path d="M20 10H80" stroke="#555555" stroke-width="2"></path>
+                    <path d="M20 22H60" stroke="#555555" stroke-width="2"></path>
+                  </svg>
+                </div>
+                <div class="h-8 w-auto grayscale hover:grayscale-0 transition-all cursor-pointer"
+                  data-alt="Partner logo placeholder">
+                  <svg fill="none" height="32" viewbox="0 0 100 32" xmlns="http://www.w3.org/2000/svg">
+                    <rect fill="#333333" height="32" rx="4" width="100"></rect>
+                    <circle cx="20" cy="16" fill="#555555" r="6"></circle>
+                    <rect fill="#555555" height="8" width="40" x="35" y="12"></rect>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Security Note -->
+        <p class="text-center text-xs text-slate-500 mt-6 flex items-center justify-center gap-1">
+          <span class="material-symbols-outlined text-[16px]">lock_clock</span>
+          Encrypted end-to-end. Your data is secure.
+        </p>
+      </div>
+    </div>
+  </main>
+  <!-- Simple Footer -->
+  <footer class="w-full py-6 text-center text-slate-500 text-sm border-t border-slate-800/50">
+    <p>© 2024 Smart AI Attendance System. All rights reserved.</p>
+  </footer>
+</body>
+
+</html>

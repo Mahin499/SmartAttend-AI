@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Smart AI Attendance System — Command Center</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        "ai-blue": "#0df0e3",
+                        "ai-purple": "#b026ff",
+                        "ai-bg": "#020617",
+                        "ai-green": "#10b981",
+                        "ai-alert": "#f97316",
+                        "glass-border": "rgba(255, 255, 255, 0.1)",
+                        "glass-bg": "rgba(15, 23, 42, 0.4)",
+                    },
+                    fontFamily: {
+                        'display': ['Inter', 'sans-serif'],
+                        'mono': ['JetBrains Mono', 'monospace'],
+                    },
+                    animation: {
+                        'spin-slow': 'spin 15s linear infinite',
+                        'ping-slow': 'ping 3s cubic-bezier(0, 0, 0.2, 1) infinite',
+                        'pulse-fast': 'pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                        'scan': 'scan 3s linear infinite',
+                    },
+                    keyframes: {
+                        glow: {
+                            '0%': { boxShadow: '0 0 10px #0df0e3, inset 0 0 10px #0df0e3' },
+                            '100%': { boxShadow: '0 0 25px #b026ff, inset 0 0 15px #b026ff' },
+                        },
+                        scan: {
+                            '0%': { top: '-10%', opacity: '0' },
+                            '10%': { opacity: '1' },
+                            '90%': { opacity: '1' },
+                            '100%': { top: '110%', opacity: '0' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    
+    <!-- GSAP for smooth animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    
+    <style>
+        body { background-color: #020617; }
+        
+        .glass-card {
+            background: rgba(15, 23, 42, 0.3);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .glass-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            border-color: rgba(13, 240, 227, 0.4);
+            box-shadow: 0 15px 35px -5px rgba(13, 240, 227, 0.15), 
+                        0 0 20px rgba(176, 38, 255, 0.1) inset;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #0df0e3, #b026ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .grid-bg {
+            background-size: 50px 50px;
+            background-image: 
+                linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            mask-image: radial-gradient(ellipse at center, black 40%, transparent 80%);
+            -webkit-mask-image: radial-gradient(ellipse at center, black 40%, transparent 80%);
+        }
+
+        /* Scan Box Details */
+        .scan-box {
+            position: relative;
+            box-shadow: 0 0 0 2px rgba(13, 240, 227, 0.2), 
+                        inset 0 0 20px rgba(13, 240, 227, 0.1);
+        }
+        .scan-box::before, .scan-box::after, .scan-box-inner::before, .scan-box-inner::after {
+            content: ''; position: absolute; width: 20px; height: 20px; border-color: #0df0e3; border-style: solid;
+        }
+        .scan-box::before { top: -2px; left: -2px; border-width: 2px 0 0 2px; }
+        .scan-box::after { top: -2px; right: -2px; border-width: 2px 2px 0 0; }
+        .scan-box-inner::before { bottom: -2px; left: -2px; border-width: 0 0 2px 2px; }
+        .scan-box-inner::after { bottom: -2px; right: -2px; border-width: 0 2px 2px 0; }
+        
+        /* Floating Nodes */
+        .node { position: absolute; border-radius: 50%; opacity: 0.6; }
+        
+        .animated-counter { font-variant-numeric: tabular-nums; }
+    </style>
+</head>
+
+<body class="font-display text-slate-100 min-h-screen antialiased overflow-x-hidden relative">
+    
+    <!-- Deep Neural Network Background -->
+    <canvas id="neural-bg" class="fixed inset-0 pointer-events-none z-0 opacity-40"></canvas>
+    <div class="fixed inset-0 grid-bg pointer-events-none z-0"></div>
+
+    <!-- Nav -->
+    <nav class="relative z-50 border-b border-white/5 bg-ai-bg/60 backdrop-blur-xl sticky top-0">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="relative flex items-center justify-center w-10 h-10">
+                    <div class="absolute inset-0 bg-ai-blue rounded-xl blur opacity-50 animate-pulse"></div>
+                    <div class="relative z-10 w-10 h-10 rounded-xl bg-slate-900 border border-ai-blue/40 flex items-center justify-center">
+                        <span class="material-symbols-outlined text-ai-blue text-xl">face</span>
+                    </div>
+                </div>
+                <div>
+                    <span class="font-black text-lg text-white tracking-wide">SmartAI <span class="text-ai-blue">Core</span></span>
+                    <span class="ml-2 text-[10px] px-2 py-0.5 bg-ai-green/10 text-ai-green rounded border border-ai-green/30 font-mono self-start animate-pulse">SYS.ONLINE</span>
+                </div>
+            </div>
+            <a href="code copy 3.html" class="group relative flex items-center gap-2 px-6 py-2 bg-slate-800/80 hover:bg-slate-700 border border-white/10 hover:border-ai-blue/50 text-white rounded-lg font-bold transition-all text-sm overflow-hidden">
+                <div class="absolute inset-0 bg-gradient-to-r from-ai-blue/0 via-ai-blue/20 to-ai-blue/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700"></div>
+                <span class="material-symbols-outlined text-lg">terminal</span> SYSTEM LOGIN
+            </a>
+        </div>
+    </nav>
+
+    <!-- 1. Hero Section -->
+    <div class="relative z-10 max-w-7xl mx-auto px-6 py-24 min-h-[80vh] flex flex-col md:flex-row items-center justify-center gap-12">
+        <div class="flex-1 text-center md:text-left g-hero-text">
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded bg-ai-blue/10 border border-ai-blue/30 text-ai-blue text-xs font-mono mb-6 backdrop-blur-md">
+                <span class="w-2 h-2 rounded-full bg-ai-blue animate-ping"></span>
+                v4.0.2 // QUANTUM VISION SYSTEM
+            </div>
+            <h1 class="text-5xl md:text-7xl font-black leading-tight mb-6 tracking-tight">
+                Classroom <span class="gradient-text">Intelligence</span><br />
+                <span class="text-white">Redefined.</span>
+            </h1>
+            <p class="text-slate-400 text-lg max-w-xl leading-relaxed font-light mb-8 font-mono text-sm md:text-base">
+                > Initializing cognitive face matching...<br/>
+                > Monitoring attention metrics in real-time...<br/>
+                > 256-bit encrypted data streams verified.
+            </p>
+            
+            <div class="flex flex-wrap gap-4 justify-center md:justify-start">
+                <a href="#dashboard-preview" class="px-8 py-3 bg-ai-blue text-slate-950 font-bold rounded hover:bg-white hover:text-ai-blue transition-colors relative group overflow-hidden shadow-[0_0_20px_rgba(13,240,227,0.4)]">
+                    <span class="relative z-10 flex items-center gap-2"><span class="material-symbols-outlined">data_exploration</span> INITIATE SCAN</span>
+                </a>
+                <a href="code copy 4.html" class="px-8 py-3 bg-transparent border border-white/20 text-white font-bold rounded hover:border-ai-purple transition-colors hover:bg-ai-purple/10 flex items-center gap-2">
+                    <span class="material-symbols-outlined">shield_person</span> ADMIN PROTOCOLS
+                </a>
+            </div>
+        </div>
+
+        <!-- AI Face Detection Animation Box -->
+        <div class="flex-1 flex justify-center items-center w-full max-w-md g-hero-visual">
+            <div class="relative w-full aspect-square max-w-[400px]">
+                <!-- Outer glows -->
+                <div class="absolute inset-0 bg-gradient-to-tr from-ai-blue/20 to-ai-purple/20 rounded-full blur-3xl animate-pulse"></div>
+                
+                <!-- Main Interface Frame -->
+                <div class="relative w-full h-full glass-card rounded-2xl overflow-hidden flex items-center justify-center border-white/10 p-2">
+                    
+                    <!-- Simulated camera feed / grid -->
+                    <div class="absolute inset-0 grid-bg opacity-30"></div>
+                    <div class="absolute inset-0 bg-gradient-to-b from-transparent via-ai-blue/5 to-transparent h-full w-full animate-scan z-20"></div>
+                    
+                    <!-- Central Face Detection Element -->
+                    <div class="relative w-48 h-48 scan-box flex items-center justify-center bg-ai-blue/5 rounded-lg z-10 backdrop-blur-sm" id="face-detect-box">
+                        <div class="scan-box-inner w-full h-full absolute"></div>
+                        
+                        <!-- Floating metrics attached to bounding box -->
+                        <div class="absolute -top-8 -right-12 bg-slate-900 border border-ai-green text-ai-green px-2 py-1 text-[10px] font-mono rounded shadow-[0_0_10px_rgba(16,185,129,0.3)] opacity-0" id="anim-confidence">
+                            CONF: 99.8%
+                        </div>
+                        <div class="absolute -bottom-6 -left-8 bg-slate-900 border border-ai-blue text-ai-blue px-2 py-1 text-[10px] font-mono rounded shadow-[0_0_10px_rgba(13,240,227,0.3)] opacity-0" id="anim-id">
+                            ID: STD-2048
+                        </div>
+                        <div class="absolute -bottom-6 right-0 bg-slate-900 border border-ai-purple text-ai-purple px-2 py-1 text-[10px] font-mono rounded shadow-[0_0_10px_rgba(176,38,255,0.3)] opacity-0" id="anim-status">
+                            ATTENTIVE
+                        </div>
+
+                        <!-- 3D-ish geometric face representation -->
+                        <div class="relative w-24 h-32 border border-white/20 rounded-[40%] flex flex-col items-center justify-center gap-4 opacity-70">
+                            <!-- Eyes -->
+                            <div class="flex gap-4">
+                                <div class="w-3 h-1 bg-ai-blue rounded-full pulse-eye"></div>
+                                <div class="w-3 h-1 bg-ai-blue rounded-full pulse-eye"></div>
+                            </div>
+                            <!-- Network nodes on face -->
+                            <div class="absolute w-1 h-1 bg-white rounded-full top-1/2 left-4 shadow-[0_0_5px_white]"></div>
+                            <div class="absolute w-1 h-1 bg-white rounded-full top-1/2 right-4 shadow-[0_0_5px_white]"></div>
+                            <div class="absolute w-1 h-1 bg-white rounded-full bottom-4 shadow-[0_0_5px_white]"></div>
+                            
+                            <!-- Connecting lines (svg) -->
+                            <svg class="absolute inset-0 w-full h-full" viewBox="0 0 100 100">
+                                <line x1="20" y1="50" x2="50" y2="85" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+                                <line x1="80" y1="50" x2="50" y2="85" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+                                <line x1="20" y1="50" x2="80" y2="50" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+                            </svg>
+                        </div>
+                    </div>
+                    
+                    <!-- Side diagnostic bars -->
+                    <div class="absolute left-4 bottom-4 flex gap-1 items-end h-16 z-30 opacity-60">
+                        <div class="w-2 bg-ai-purple rounded-t anim-bar" style="height: 40%"></div>
+                        <div class="w-2 bg-ai-blue rounded-t anim-bar" style="height: 70%"></div>
+                        <div class="w-2 bg-ai-green rounded-t anim-bar" style="height: 90%"></div>
+                        <div class="w-2 bg-ai-blue rounded-t anim-bar" style="height: 60%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. Live AI Metrics Section -->
+    <div class="relative z-10 py-12 border-y border-white/5 bg-slate-900/50 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center divide-x divide-white/10 font-mono">
+                <div class="p-4">
+                    <p class="text-xs text-ai-blue mb-2 font-bold uppercase tracking-widest block">Students Monitored</p>
+                    <p class="text-4xl lg:text-5xl font-black text-white animated-counter" data-target="14589">0</p>
+                </div>
+                <div class="p-4">
+                    <p class="text-xs text-ai-purple mb-2 font-bold uppercase tracking-widest block">Classes Active</p>
+                    <p class="text-4xl lg:text-5xl font-black text-white animated-counter" data-target="342">0</p>
+                </div>
+                <div class="p-4">
+                    <p class="text-xs text-ai-green mb-2 font-bold uppercase tracking-widest block">Accuracy Rate</p>
+                    <div class="flex items-center justify-center">
+                        <p class="text-4xl lg:text-5xl font-black text-white animated-counter" data-target="99.8">0</p>
+                        <span class="text-4xl lg:text-5xl font-black text-ai-green">%</span>
+                    </div>
+                </div>
+                <div class="p-4">
+                    <p class="text-xs text-ai-alert mb-2 font-bold uppercase tracking-widest block">Behavior Alerts</p>
+                    <p class="text-4xl lg:text-5xl font-black text-white animated-counter" data-target="24">0</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. How SmartAI Works -->
+    <div class="relative z-10 max-w-7xl mx-auto px-6 py-24">
+        <div class="text-center mb-16 g-fade-up">
+            <h2 class="text-3xl md:text-5xl font-black mb-4"><span class="material-symbols-outlined text-4xl align-middle text-ai-blue mr-2">model_training</span> Processing <span class="text-ai-blue">Pipeline</span></h2>
+            <p class="text-slate-400 max-w-2xl mx-auto font-mono text-sm">Real-time edge computing converts raw camera feeds into actionable classroom intelligence within milliseconds.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 relative">
+            <!-- Connecting line for desktop -->
+            <div class="hidden lg:block absolute top-[40%] left-[10%] right-[10%] h-[2px] bg-gradient-to-r from-ai-blue/20 via-ai-purple/50 to-ai-green/20 z-0"></div>
+
+            <!-- Step 1 -->
+            <div class="glass-card p-6 rounded-2xl relative z-10 g-step">
+                <div class="w-12 h-12 bg-ai-blue/10 border border-ai-blue/30 rounded-full flex items-center justify-center mx-auto mb-4 text-ai-blue font-bold font-mono">01</div>
+                <h3 class="font-bold text-center text-lg mb-2 text-white">Face Detection</h3>
+                <p class="text-xs text-slate-400 text-center mb-4">HAAR cascades & MTCNN locate bounding boxes instantly.</p>
+                <div class="h-24 bg-black/40 rounded border border-white/5 relative overflow-hidden flex items-center justify-center">
+                    <span class="material-symbols-outlined text-4xl text-slate-600">group</span>
+                    <div class="absolute w-8 h-8 border border-ai-blue z-10 left-1/3 top-1/4 animate-ping"></div>
+                </div>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="glass-card p-6 rounded-2xl relative z-10 g-step">
+                <div class="w-12 h-12 bg-ai-purple/10 border border-ai-purple/30 rounded-full flex items-center justify-center mx-auto mb-4 text-ai-purple font-bold font-mono">02</div>
+                <h3 class="font-bold text-center text-lg mb-2 text-white">AI Recognition</h3>
+                <p class="text-xs text-slate-400 text-center mb-4">128D embeddings matched against database vector space.</p>
+                <div class="h-24 bg-black/40 rounded border border-white/5 relative overflow-hidden flex flex-col items-center justify-center font-mono text-[10px] text-ai-purple space-y-1">
+                    <div>[0.12, -0.45, 0.88...]</div>
+                    <span class="material-symbols-outlined text-white">sync_alt</span>
+                    <div>MATCH: 99.8%</div>
+                </div>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="glass-card p-6 rounded-2xl relative z-10 g-step">
+                <div class="w-12 h-12 bg-ai-alert/10 border border-ai-alert/30 rounded-full flex items-center justify-center mx-auto mb-4 text-ai-alert font-bold font-mono">03</div>
+                <h3 class="font-bold text-center text-lg mb-2 text-white">Behavior Analysis</h3>
+                <p class="text-xs text-slate-400 text-center mb-4">Eye aspect ratio (EAR) analysis detects drowsiness.</p>
+                <div class="h-24 bg-black/40 rounded border border-white/5 relative overflow-hidden flex items-center justify-center px-4">
+                    <div class="w-full space-y-2">
+                        <div class="flex justify-between text-[8px] text-slate-400"><span class="text-ai-green">FOCUS</span><span>100%</span></div>
+                        <div class="w-full h-1 bg-slate-800 rounded"><div class="h-full bg-ai-green rounded w-[85%]"></div></div>
+                        <div class="flex justify-between text-[8px] text-slate-400"><span class="text-ai-alert">DROWSY</span><span>15%</span></div>
+                        <div class="w-full h-1 bg-slate-800 rounded"><div class="h-full bg-ai-alert rounded w-[15%]"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 4 -->
+            <div class="glass-card p-6 rounded-2xl relative z-10 g-step">
+                <div class="w-12 h-12 bg-ai-green/10 border border-ai-green/30 rounded-full flex items-center justify-center mx-auto mb-4 text-ai-green font-bold font-mono">04</div>
+                <h3 class="font-bold text-center text-lg mb-2 text-white">Smart Analytics</h3>
+                <p class="text-xs text-slate-400 text-center mb-4">Data aggregation into charts, Google Sheets, and dashboards.</p>
+                <div class="h-24 bg-black/40 rounded border border-white/5 relative overflow-hidden flex items-end justify-center gap-1 p-2">
+                    <div class="w-4 bg-ai-blue rounded-t" style="height: 30%"></div>
+                    <div class="w-4 bg-ai-blue rounded-t" style="height: 50%"></div>
+                    <div class="w-4 bg-ai-purple rounded-t" style="height: 80%"></div>
+                    <div class="w-4 bg-ai-green rounded-t" style="height: 100%"></div>
+                    <div class="w-4 bg-ai-blue rounded-t" style="height: 60%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7. AI Dashboard Preview -->
+    <div id="dashboard-preview" class="relative z-10 max-w-6xl mx-auto px-6 py-12">
+        <div class="glass-card rounded-2xl border border-white/10 p-2 md:p-6 overflow-hidden relative shadow-[0_0_50px_rgba(13,240,227,0.1)] g-dashboard">
+            <!-- Simulated Window Header -->
+            <div class="flex items-center justify-between pb-4 border-b border-white/10 mb-6">
+                <div class="flex gap-2">
+                    <div class="w-3 h-3 rounded-full bg-red-500/80"></div>
+                    <div class="w-3 h-3 rounded-full bg-yellow-500/80"></div>
+                    <div class="w-3 h-3 rounded-full bg-green-500/80"></div>
+                </div>
+                <div class="font-mono text-xs text-slate-400 opacity-50">smartai_core_dashboard_v4</div>
+                <div class="w-4 h-4"></div> <!-- spacer -->
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Data Feed -->
+                <div class="lg:col-span-2 space-y-4">
+                    <div class="flex justify-between items-center mb-2">
+                        <h4 class="font-bold text-sm text-ai-blue font-mono border-b border-ai-blue/30 pb-1 inline-block">LIVE_FEED</h4>
+                    </div>
+                    <div class="h-64 bg-slate-900/80 rounded-xl border border-white/5 relative overflow-hidden flex items-center justify-center">
+                        <!-- Simulated Camera -->
+                        <div class="absolute inset-x-0 top-1/2 h-[1px] bg-ai-blue/20 animate-pulse"></div>
+                        <div class="grid grid-cols-3 gap-4 p-4 w-full h-full opacity-60">
+                            <div class="border border-ai-blue/30 rounded flex items-center justify-center relative"><span class="material-symbols-outlined text-4xl text-slate-700">person</span><div class="absolute top-1 right-1 w-2 h-2 text-[8px] text-ai-green font-mono">100%</div></div>
+                            <div class="border border-ai-blue/30 rounded flex items-center justify-center relative"><span class="material-symbols-outlined text-4xl text-slate-700">person</span><div class="absolute top-1 right-1 w-2 h-2 text-[8px] text-ai-green font-mono">98%</div></div>
+                            <div class="border border-ai-alert/50 rounded flex items-center justify-center relative shadow-[inset_0_0_20px_rgba(249,115,22,0.2)]"><span class="material-symbols-outlined text-4xl text-ai-alert">face_retouching_off</span><div class="absolute bottom-1 right-1 text-[8px] text-ai-alert font-mono bg-ai-alert/20 px-1 rounded">DROWSY</div></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Terminal Output -->
+                <div class="space-y-4">
+                    <h4 class="font-bold text-sm text-ai-purple font-mono border-b border-ai-purple/30 pb-1 inline-block">EVENT_LOG</h4>
+                    <div class="h-64 bg-[#0a0f1c] rounded-xl border border-white/5 p-4 font-mono text-[10px] overflow-hidden relative">
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#0a0f1c] to-transparent h-12 bottom-0 z-10"></div>
+                        <ul class="text-slate-400 space-y-2" id="terminal-list">
+                            <li><span class="text-ai-blue">[SYS]</span> Stream connected...</li>
+                            <li><span class="text-ai-green">[DET]</span> Face located @ x:142, y:88</li>
+                            <li><span class="text-ai-purple">[REC]</span> Match: John D. (99.2%)</li>
+                            <li><span class="text-ai-blue">[SYS]</span> Logging attendance...</li>
+                            <li><span class="text-ai-green">[DET]</span> Face located @ x:412, y:12</li>
+                            <li><span class="text-ai-alert">[WRN]</span> Low EAR detected: Alice M.</li>
+                            <li><span class="text-amber-400">[API]</span> Pushing to Google Sheets...</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Futuristic UI Cards (Grid System) -->
+    <div class="relative z-10 max-w-7xl mx-auto px-6 py-24">
+        <h2 class="text-3xl font-black mb-12 text-center text-white"><span class="gradient-text">System Modules</span></h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+
+            <!-- Principal Dashboard -->
+            <a href="code copy 4.html" class="glass-card group relative p-6 rounded-2xl block g-module">
+                <div class="absolute inset-0 bg-gradient-to-br from-ai-blue/5 to-transparent rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                <div class="w-12 h-12 rounded-xl bg-ai-blue/10 border border-ai-blue/30 flex items-center justify-center mb-4 text-ai-blue group-hover:scale-110 transition-transform group-hover:bg-ai-blue group-hover:text-white shadow-[0_0_15px_rgba(13,240,227,0)] group-hover:shadow-[0_0_15px_rgba(13,240,227,0.5)]">
+                    <span class="material-symbols-outlined text-2xl">admin_panel_settings</span>
+                </div>
+                <h3 class="font-bold text-white text-lg mb-1 font-mono">Principal_Dash</h3>
+                <p class="text-slate-400 text-sm leading-relaxed font-light">Institute-wide AI analytics, anomaly alerts, and centralized control.</p>
+                <div class="mt-4 flex items-center justify-between text-ai-blue text-xs font-mono border-t border-white/5 pt-3">
+                    <span class="px-1.5 py-0.5 bg-ai-blue/10 rounded">LVL.0 ADMIN</span>
+                    <span class="material-symbols-outlined text-sm group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                </div>
+            </a>
+
+            <!-- Faculty Dashboard -->
+            <a href="faculty-dashboard.html" class="glass-card group relative p-6 rounded-2xl block g-module">
+                <div class="absolute inset-0 bg-gradient-to-br from-ai-purple/5 to-transparent rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                <div class="w-12 h-12 rounded-xl bg-ai-purple/10 border border-ai-purple/30 flex items-center justify-center mb-4 text-ai-purple group-hover:scale-110 transition-transform group-hover:bg-ai-purple group-hover:text-white group-hover:shadow-[0_0_15px_rgba(176,38,255,0.5)]">
+                    <span class="material-symbols-outlined text-2xl">school</span>
+                </div>
+                <h3 class="font-bold text-white text-lg mb-1 font-mono">Faculty_Dash</h3>
+                <p class="text-slate-400 text-sm font-light">Class-specific monitoring, sleep tracking endpoints, and attendance ledgers.</p>
+                <div class="mt-4 flex items-center justify-between text-ai-purple text-xs font-mono border-t border-white/5 pt-3">
+                    <span class="px-1.5 py-0.5 bg-ai-purple/10 rounded">LVL.1 USER</span>
+                    <span class="material-symbols-outlined text-sm group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                </div>
+            </a>
+
+            <!-- Live Session -->
+            <a href="code copy 2.html" class="glass-card group relative p-6 rounded-2xl block g-module border-ai-alert/30">
+                <div class="absolute -top-1 -right-1 flex h-3 w-3">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-ai-alert opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-3 w-3 bg-ai-alert"></span>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-ai-alert/10 border border-ai-alert/30 flex items-center justify-center mb-4 text-ai-alert group-hover:scale-110 transition-transform group-hover:bg-ai-alert group-hover:text-white group-hover:shadow-[0_0_15px_rgba(249,115,22,0.5)]">
+                    <span class="material-symbols-outlined text-2xl">videocam</span>
+                </div>
+                <h3 class="font-bold text-white text-lg mb-1 font-mono">Live_Camera_Feed</h3>
+                <p class="text-slate-400 text-sm font-light">Real-time edge recognition, MTCNN scanning, and behavioral telemetry.</p>
+                <div class="mt-4 flex items-center justify-between text-ai-alert text-xs font-mono border-t border-white/5 pt-3">
+                    <span class="font-bold">ACTIVE STREAM</span>
+                    <span class="material-symbols-outlined text-sm group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                </div>
+            </a>
+
+            <!-- AI Validation -->
+            <a href="code.html" class="glass-card group relative p-6 rounded-2xl block g-module">
+                <div class="w-12 h-12 rounded-xl bg-ai-blue/10 border border-ai-blue/30 flex items-center justify-center mb-4 text-ai-blue group-hover:scale-110 transition-transform group-hover:bg-ai-blue group-hover:text-white group-hover:shadow-[0_0_15px_rgba(13,240,227,0.5)]">
+                    <span class="material-symbols-outlined text-2xl">memory</span>
+                </div>
+                <h3 class="font-bold text-white text-lg mb-1 font-mono">Gemini_Validation</h3>
+                <p class="text-slate-400 text-sm font-light">LLM-assisted anomaly flagging and manual verification queue for low confidence items.</p>
+                <div class="mt-4 flex items-center justify-between text-ai-blue text-xs font-mono border-t border-white/5 pt-3">
+                    <span class="px-1.5 py-0.5 border border-ai-blue/30 rounded">AI ASSISTED</span>
+                    <span class="material-symbols-outlined text-sm group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                </div>
+            </a>
+
+            <!-- Student Management -->
+            <a href="code copy 5.html" class="glass-card group relative p-6 rounded-2xl block g-module">
+                <div class="w-12 h-12 rounded-xl bg-ai-green/10 border border-ai-green/30 flex items-center justify-center mb-4 text-ai-green group-hover:scale-110 transition-transform group-hover:bg-ai-green group-hover:text-white group-hover:shadow-[0_0_15px_rgba(16,185,129,0.5)]">
+                    <span class="material-symbols-outlined text-2xl">groups</span>
+                </div>
+                <h3 class="font-bold text-white text-lg mb-1 font-mono">Subject_DB</h3>
+                <p class="text-slate-400 text-sm font-light">Batch processing, CSV imports, and vector embedding storage (128D encodings).</p>
+                <div class="mt-4 flex items-center justify-between text-ai-green text-xs font-mono border-t border-white/5 pt-3">
+                    <span>MANAGE</span>
+                    <span class="material-symbols-outlined text-sm group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                </div>
+            </a>
+
+            <!-- Classes -->
+            <a href="classes.html" class="glass-card group relative p-6 rounded-2xl block g-module">
+                <div class="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center mb-4 text-amber-500 group-hover:scale-110 transition-transform group-hover:bg-amber-500 group-hover:text-white group-hover:shadow-[0_0_15px_rgba(245,158,11,0.5)]">
+                    <span class="material-symbols-outlined text-2xl">class</span>
+                </div>
+                <h3 class="font-bold text-white text-lg mb-1 font-mono">Class_Hierarchy</h3>
+                <p class="text-slate-400 text-sm font-light">Node allocation, session management, and faculty assignment.</p>
+                <div class="mt-4 flex items-center justify-between text-amber-500 text-xs font-mono border-t border-white/5 pt-3">
+                    <span>CONFIGURE</span>
+                    <span class="material-symbols-outlined text-sm group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                </div>
+            </a>
+
+            <!-- Reports Bundle -->
+            <div class="md:col-span-2 lg:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-4 border border-white/10 rounded-2xl p-4 bg-slate-900/30 g-module">
+                <div class="sm:col-span-3 pb-2 border-b border-white/5"><h3 class="font-mono text-xs text-slate-400 flex items-center gap-2"><span class="material-symbols-outlined text-sm">bar_chart</span> REPORTING_MODULES</h3></div>
+                
+                <a href="code copy.html" class="glass-card p-4 rounded-xl hover:border-ai-blue/50 group block">
+                    <span class="material-symbols-outlined text-ai-blue mb-2 block">calendar_view_day</span>
+                    <h4 class="font-bold text-sm text-white font-mono">Day_Log</h4>
+                    <p class="text-[10px] text-slate-400 mt-1">Full shift telemetry.</p>
+                </a>
+                
+                <a href="period-report.html" class="glass-card p-4 rounded-xl hover:border-ai-alert/50 group block">
+                    <span class="material-symbols-outlined text-ai-alert mb-2 block">schedule</span>
+                    <h4 class="font-bold text-sm text-white font-mono">Period_Metrics</h4>
+                    <p class="text-[10px] text-slate-400 mt-1">Granular session data.</p>
+                </a>
+                
+                <a href="monthly-report.html" class="glass-card p-4 rounded-xl hover:border-ai-purple/50 group block">
+                    <span class="material-symbols-outlined text-ai-purple mb-2 block">calendar_month</span>
+                    <h4 class="font-bold text-sm text-white font-mono">Macro_Trends</h4>
+                    <p class="text-[10px] text-slate-400 mt-1">Monthly aggregations.</p>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="relative z-10 border-t border-white/10 py-10 bg-slate-950 text-center font-mono text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-6 flex flex-col items-center gap-4">
+            <div class="flex gap-4 mb-2">
+                <div class="flex items-center gap-1"><span class="w-1.5 h-1.5 bg-ai-blue rounded-full"></span> SERVER_NODE_01</div>
+                <div class="flex items-center gap-1"><span class="w-1.5 h-1.5 bg-ai-green rounded-full"></span> DB_CLUSTER_SECURE</div>
+                <div class="flex items-center gap-1"><span class="w-1.5 h-1.5 bg-ai-purple rounded-full"></span> AI_ENGINE_V4</div>
+            </div>
+            <p>© 2026 SmartAI Technologies // Encrypted Data Stream // Authorized Personnel Only</p>
+        </div>
+    </footer>
+
+    <!-- Interactive Scripts -->
+    <script>
+        // 1. Neural Network Canvas Background
+        const canvas = document.getElementById('neural-bg');
+        const ctx = canvas.getContext('2d');
+        
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+        
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            initParticles();
+        });
+
+        const numParticles = 80;
+        let particles = [];
+        
+        function initParticles() {
+            particles = [];
+            for (let i = 0; i < numParticles; i++) {
+                particles.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    vx: (Math.random() - 0.5) * 0.5,
+                    vy: (Math.random() - 0.5) * 0.5,
+                    radius: Math.random() * 2 + 1
+                });
+            }
+        }
+        
+        function drawNetwork() {
+            ctx.clearRect(0, 0, width, height);
+            
+            // Update and draw particles
+            particles.forEach((p, index) => {
+                p.x += p.vx;
+                p.y += p.vy;
+                
+                // Bounce bounds
+                if(p.x < 0 || p.x > width) p.vx *= -1;
+                if(p.y < 0 || p.y > height) p.vy *= -1;
+                
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fillStyle = index % 3 === 0 ? '#0df0e3' : (index % 3 === 1 ? '#b026ff' : '#10b981');
+                ctx.globalAlpha = 0.5;
+                ctx.fill();
+                
+                // Draw connections
+                for (let j = index + 1; j < particles.length; j++) {
+                    const p2 = particles[j];
+                    const distance = Math.sqrt((p.x - p2.x)**2 + (p.y - p2.y)**2);
+                    
+                    if (distance < 120) {
+                        ctx.beginPath();
+                        ctx.moveTo(p.x, p.y);
+                        ctx.lineTo(p2.x, p2.y);
+                        // Opacity based on distance
+                        ctx.globalAlpha = 1 - (distance / 120);
+                        
+                        // Line color mix depending on nodes
+                        const gradient = ctx.createLinearGradient(p.x, p.y, p2.x, p2.y);
+                        gradient.addColorStop(0, 'rgba(13, 240, 227, 0.2)');
+                        gradient.addColorStop(1, 'rgba(176, 38, 255, 0.2)');
+                        ctx.strokeStyle = gradient;
+                        ctx.lineWidth = 1;
+                        ctx.stroke();
+                    }
+                }
+            });
+            
+            requestAnimationFrame(drawNetwork);
+        }
+        
+        initParticles();
+        drawNetwork();
+
+        // 2. GSAP Animations
+        document.addEventListener("DOMContentLoaded", () => {
+            gsap.registerPlugin(ScrollTrigger);
+
+            // Hero Text Animation
+            gsap.from(".g-hero-text > *", {
+                y: 30, opacity: 0,
+                duration: 1, stagger: 0.2, ease: "power3.out"
+            });
+
+            // Hero Visual Animation Loop (Scanning sequences)
+            const tl = gsap.timeline({ repeat: -1 });
+            tl.to("#face-detect-box", { scale: 1.05, duration: 2, ease: "sine.inOut", yoyo: true, repeat: 1 })
+              .to("#anim-confidence", { opacity: 1, y: -5, duration: 0.3 }, 1)
+              .to("#anim-id", { opacity: 1, y: 5, duration: 0.3 }, 1.5)
+              .to("#anim-status", { opacity: 1, y: 5, duration: 0.3 }, 2)
+              .to([".anim-bar"], { height: () => Math.random() * 100 + "%", duration: 0.5, stagger: 0.1 }, 0.5)
+              .to([ "#anim-confidence", "#anim-id", "#anim-status" ], { opacity: 0, duration: 0.3, delay: 1 });
+
+            // Counters Animation
+            const counters = document.querySelectorAll('.animated-counter');
+            counters.forEach(counter => {
+                const target = parseFloat(counter.getAttribute('data-target'));
+                const isFloat = target % 1 !== 0;
+                
+                ScrollTrigger.create({
+                    trigger: counter,
+                    start: "top 85%",
+                    onEnter: () => {
+                        gsap.to(counter, {
+                            innerHTML: target,
+                            duration: 2.5,
+                            ease: "power2.out",
+                            snap: { innerHTML: isFloat ? 0.1 : 1 },
+                            onUpdate: function() {
+                                counter.innerHTML = isFloat ? Number(this.targets()[0].innerHTML).toFixed(1) : Math.floor(this.targets()[0].innerHTML);
+                            }
+                        });
+                    },
+                    once: true
+                });
+            });
+
+            // How it works steps
+            gsap.from(".g-step", {
+                scrollTrigger: { trigger: ".g-fade-up", start: "top 70%" },
+                y: 50, opacity: 0, duration: 0.8, stagger: 0.2, ease: "back.out(1.2)"
+            });
+
+            // Dashboard Preview
+            gsap.from(".g-dashboard", {
+                scrollTrigger: { trigger: ".g-dashboard", start: "top 80%" },
+                y: 40, opacity: 0, scale: 0.95, duration: 1, ease: "power3.out"
+            });
+
+            // Modules
+            gsap.from(".g-module", {
+                scrollTrigger: { trigger: ".g-module", start: "top 80%" },
+                y: 30, opacity: 0, duration: 0.6, stagger: 0.1
+            });
+
+            // Terminal auto-scroll effect
+            const terminalList = document.getElementById('terminal-list');
+            setInterval(() => {
+                const items = terminalList.children;
+                if(items.length > 5) {
+                    terminalList.removeChild(items[0]);
+                }
+                const msgs = [
+                    '<li><span class="text-ai-blue">[SYS]</span> Data packet validated...</li>',
+                    '<li><span class="text-ai-green">[DET]</span> Face located @ x:224, y:91</li>',
+                    '<li><span class="text-ai-purple">[REC]</span> Match: Sarah T. (98.7%)</li>',
+                    '<li><span class="text-ai-blue">[SYS]</span> Attendance synchronized.</li>'
+                ];
+                const newLi = document.createElement('div');
+                newLi.innerHTML = msgs[Math.floor(Math.random() * msgs.length)];
+                terminalList.appendChild(newLi.firstChild);
+            }, 2500);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Principal Admin Dashboard</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#137fec",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                        "surface-light": "#ffffff",
+                        "surface-dark": "#18212f",
+                        "border-light": "#e2e8f0",
+                        "border-dark": "#2d3748",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "2xl": "1rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+</head>
+
+<body
+    class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-200">
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar Navigation -->
+        <aside class="w-64 flex flex-col h-full bg-surface-dark border-r border-border-dark flex-shrink-0">
+            <div class="p-6 flex items-center gap-3">
+                <div class="bg-primary/20 p-2 rounded-lg text-primary">
+                    <span class="material-symbols-outlined text-3xl">school</span>
+                </div>
+                <div>
+                    <h1 class="text-white text-lg font-bold leading-tight">AttendAI</h1>
+                    <p class="text-slate-400 text-xs font-normal">Principal Portal</p>
+                </div>
+            </div>
+            <nav class="flex-1 px-4 py-4 space-y-2 overflow-y-auto">
+                <a class="flex items-center gap-3 px-3 py-3 rounded-xl bg-primary text-white shadow-lg shadow-primary/20"
+                    href="code copy 4.html">
+                    <span class="material-symbols-outlined">dashboard</span>
+                    <span class="text-sm font-medium">Dashboard</span>
+                </a>
+                <a class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+                    href="faculty-dashboard.html">
+                    <span class="material-symbols-outlined">group</span>
+                    <span class="text-sm font-medium">Faculty</span>
+                </a>
+                <a class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+                    href="code copy 5.html">
+                    <span class="material-symbols-outlined">school</span>
+                    <span class="text-sm font-medium">Students</span>
+                </a>
+                <a class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+                    href="classes.html">
+                    <span class="material-symbols-outlined">class</span>
+                    <span class="text-sm font-medium">Classes</span>
+                </a>
+                <a class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+                    href="code copy 2.html">
+                    <span class="material-symbols-outlined">videocam</span>
+                    <span class="text-sm font-medium">Live Session</span>
+                </a>
+                <div class="pt-4 mt-4 border-t border-border-dark">
+                    <p class="px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Reports</p>
+                    <a class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+                        href="code copy.html">
+                        <span class="material-symbols-outlined">calendar_view_day</span>
+                        <span class="text-sm font-medium">Whole-Day Report</span>
+                    </a>
+                    <a class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+                        href="period-report.html">
+                        <span class="material-symbols-outlined">schedule</span>
+                        <span class="text-sm font-medium">Period-Wise Report</span>
+                    </a>
+                    <a class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+                        href="monthly-report.html">
+                        <span class="material-symbols-outlined">calendar_month</span>
+                        <span class="text-sm font-medium">Monthly Report</span>
+                    </a>
+                </div>
+                <div class="pt-4 mt-4 border-t border-border-dark">
+                    <p class="px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">System</p>
+                    <a class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+                        href="code.html">
+                        <span class="material-symbols-outlined">memory</span>
+                        <span class="text-sm font-medium">AI Validation</span>
+                        <span
+                            class="ml-auto bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-bold">3</span>
+                    </a>
+                </div>
+            </nav>
+            <div class="p-4 border-t border-border-dark">
+                <a href="index.html"
+                    class="flex items-center gap-3 w-full px-3 py-2 rounded-xl text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition-colors">
+                    <span class="material-symbols-outlined">logout</span>
+                    <span class="text-sm font-medium">Log Out</span>
+                </a>
+            </div>
+        </aside>
+        <!-- Main Content Area -->
+        <main class="flex-1 flex flex-col h-full overflow-hidden bg-background-light dark:bg-background-dark relative">
+            <!-- Header -->
+            <header
+                class="h-20 px-8 flex items-center justify-between border-b border-border-light dark:border-border-dark bg-surface-light dark:bg-surface-dark flex-shrink-0 z-10">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Dashboard Overview</h2>
+                    <p class="text-slate-500 dark:text-slate-400 text-sm">Welcome back, Principal Anderson.</p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="relative hidden md:block">
+                        <span
+                            class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 material-symbols-outlined text-[20px]">search</span>
+                        <input
+                            class="pl-10 pr-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 border-none text-sm text-slate-900 dark:text-white w-64 focus:ring-2 focus:ring-primary outline-none"
+                            placeholder="Search students, faculty..." type="text" />
+                    </div>
+                    <button
+                        class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 relative">
+                        <span class="material-symbols-outlined">mail</span>
+                        <span
+                            class="absolute top-2 right-2 w-2 h-2 bg-primary rounded-full border-2 border-surface-light dark:border-surface-dark"></span>
+                    </button>
+                    <div class="flex items-center gap-3 pl-4 border-l border-border-light dark:border-border-dark">
+                        <div class="text-right hidden md:block">
+                            <p class="text-sm font-medium text-slate-900 dark:text-white">Dr. Sarah Anderson</p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Principal</p>
+                        </div>
+                        <div
+                            class="h-10 w-10 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden ring-2 ring-primary/20">
+                            <img alt="Profile" class="h-full w-full object-cover"
+                                data-alt="Portrait of a professional woman wearing glasses"
+                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuDAPXC8zp4fAfSY4b_IlexKtXgN7rvF3fFkLj4hVh3K3d-6mCUKH29sMg2-S-AUeoTyk670v0ZwpHXnUhSoINzzlqw6bEuQW6gzFCdPmxQzj88afPSbEc2toXNGHljno5u2jfii5KcYRZIeo5ICYPBx2CHVijRBbrUk1mntaGXwCff9fSm3M1pFnGNANck5gpCErCnMFzWXUV7e87Dgj88aX5Pook71HCP7HXSIRkAbox0asENXAIdiX8xide76JqC42lDdJFHWfuHB" />
+                        </div>
+                    </div>
+                </div>
+            </header>
+            <!-- Scrollable Content -->
+            <div class="flex-1 overflow-y-auto p-8">
+                <div class="max-w-7xl mx-auto space-y-8">
+                    <!-- Stats Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <!-- Total Students -->
+                        <div
+                            class="bg-surface-light dark:bg-surface-dark p-6 rounded-2xl border border-border-light dark:border-border-dark shadow-sm hover:shadow-md transition-shadow">
+                            <div class="flex justify-between items-start mb-4">
+                                <div class="p-3 bg-blue-100 dark:bg-blue-900/30 rounded-xl text-primary">
+                                    <span class="material-symbols-outlined">school</span>
+                                </div>
+                                <span
+                                    class="flex items-center text-emerald-500 bg-emerald-50 dark:bg-emerald-900/20 px-2 py-1 rounded text-xs font-bold">
+                                    <span class="material-symbols-outlined text-[14px] mr-1">trending_up</span>
+                                    +1.2%
+                                </span>
+                            </div>
+                            <p class="text-slate-500 dark:text-slate-400 text-sm font-medium">Total Students</p>
+                            <h3 class="text-3xl font-bold text-slate-900 dark:text-white mt-1">1,240</h3>
+                        </div>
+                        <!-- Total Faculty -->
+                        <div
+                            class="bg-surface-light dark:bg-surface-dark p-6 rounded-2xl border border-border-light dark:border-border-dark shadow-sm hover:shadow-md transition-shadow">
+                            <div class="flex justify-between items-start mb-4">
+                                <div
+                                    class="p-3 bg-violet-100 dark:bg-violet-900/30 rounded-xl text-violet-600 dark:text-violet-400">
+                                    <span class="material-symbols-outlined">co_present</span>
+                                </div>
+                                <span
+                                    class="flex items-center text-slate-500 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded text-xs font-bold">
+                                    0%
+                                </span>
+                            </div>
+                            <p class="text-slate-500 dark:text-slate-400 text-sm font-medium">Total Faculty</p>
+                            <h3 class="text-3xl font-bold text-slate-900 dark:text-white mt-1">85</h3>
+                        </div>
+                        <!-- Avg Attendance -->
+                        <div
+                            class="bg-surface-light dark:bg-surface-dark p-6 rounded-2xl border border-border-light dark:border-border-dark shadow-sm hover:shadow-md transition-shadow">
+                            <div class="flex justify-between items-start mb-4">
+                                <div
+                                    class="p-3 bg-emerald-100 dark:bg-emerald-900/30 rounded-xl text-emerald-600 dark:text-emerald-400">
+                                    <span class="material-symbols-outlined">donut_large</span>
+                                </div>
+                                <span
+                                    class="flex items-center text-emerald-500 bg-emerald-50 dark:bg-emerald-900/20 px-2 py-1 rounded text-xs font-bold">
+                                    <span class="material-symbols-outlined text-[14px] mr-1">trending_up</span>
+                                    +0.5%
+                                </span>
+                            </div>
+                            <p class="text-slate-500 dark:text-slate-400 text-sm font-medium">Avg. Attendance</p>
+                            <h3 class="text-3xl font-bold text-slate-900 dark:text-white mt-1">92%</h3>
+                        </div>
+                        <!-- Anomaly Alerts -->
+                        <div
+                            class="bg-surface-light dark:bg-surface-dark p-6 rounded-2xl border border-border-light dark:border-border-dark shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+                            <div class="absolute right-0 top-0 w-24 h-24 bg-red-500/5 rounded-bl-full -mr-4 -mt-4">
+                            </div>
+                            <div class="flex justify-between items-start mb-4 relative z-10">
+                                <div
+                                    class="p-3 bg-red-100 dark:bg-red-900/30 rounded-xl text-red-600 dark:text-red-400">
+                                    <span class="material-symbols-outlined">warning</span>
+                                </div>
+                                <span
+                                    class="flex items-center text-red-500 bg-red-50 dark:bg-red-900/20 px-2 py-1 rounded text-xs font-bold">
+                                    <span class="material-symbols-outlined text-[14px] mr-1">priority_high</span>
+                                    Action Needed
+                                </span>
+                            </div>
+                            <p class="text-slate-500 dark:text-slate-400 text-sm font-medium relative z-10">Anomaly
+                                Alerts</p>
+                            <h3 class="text-3xl font-bold text-slate-900 dark:text-white mt-1 relative z-10">3</h3>
+                        </div>
+                    </div>
+                    <!-- Main Grid Layout -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <!-- Left Column: Chart -->
+                        <div class="lg:col-span-2 flex flex-col gap-6">
+                            <div
+                                class="bg-surface-light dark:bg-surface-dark rounded-2xl border border-border-light dark:border-border-dark p-6 shadow-sm">
+                                <div class="flex flex-wrap items-center justify-between mb-6 gap-4">
+                                    <div>
+                                        <h3 class="text-lg font-bold text-slate-900 dark:text-white">Real-time Institute
+                                            Overview</h3>
+                                        <p class="text-sm text-slate-500 dark:text-slate-400">Attendance trends across
+                                            departments today</p>
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <select
+                                            class="bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white text-sm rounded-lg px-3 py-2 border-none focus:ring-1 focus:ring-primary outline-none">
+                                            <option>All Departments</option>
+                                            <option>Science</option>
+                                            <option>Arts</option>
+                                            <option>Engineering</option>
+                                        </select>
+                                        <button
+                                            class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-primary">
+                                            <span class="material-symbols-outlined">download</span>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="h-[300px] w-full relative">
+                                    <!-- Graph SVG Visualization -->
+                                    <svg class="w-full h-full" preserveaspectratio="none" viewbox="0 0 800 300">
+                                        <!-- Gradient Definition -->
+                                        <defs>
+                                            <lineargradient id="chartGradient" x1="0" x2="0" y1="0" y2="1">
+                                                <stop offset="0%" stop-color="#137fec" stop-opacity="0.2"></stop>
+                                                <stop offset="100%" stop-color="#137fec" stop-opacity="0"></stop>
+                                            </lineargradient>
+                                        </defs>
+                                        <!-- Grid Lines -->
+                                        <line opacity="0.3" stroke="#2d3748" stroke-dasharray="4 4" stroke-width="1"
+                                            x1="0" x2="800" y1="250" y2="250"></line>
+                                        <line opacity="0.3" stroke="#2d3748" stroke-dasharray="4 4" stroke-width="1"
+                                            x1="0" x2="800" y1="190" y2="190"></line>
+                                        <line opacity="0.3" stroke="#2d3748" stroke-dasharray="4 4" stroke-width="1"
+                                            x1="0" x2="800" y1="130" y2="130"></line>
+                                        <line opacity="0.3" stroke="#2d3748" stroke-dasharray="4 4" stroke-width="1"
+                                            x1="0" x2="800" y1="70" y2="70"></line>
+                                        <!-- The Chart Area -->
+                                        <path
+                                            d="M0,250 C100,250 100,150 200,130 C300,110 300,80 400,90 C500,100 500,60 600,50 C700,40 700,100 800,90 V300 H0 Z"
+                                            fill="url(#chartGradient)"></path>
+                                        <!-- The Chart Line -->
+                                        <path
+                                            d="M0,250 C100,250 100,150 200,130 C300,110 300,80 400,90 C500,100 500,60 600,50 C700,40 700,100 800,90"
+                                            fill="none" stroke="#137fec" stroke-linecap="round" stroke-width="3"></path>
+                                        <!-- Data Points -->
+                                        <circle cx="200" cy="130" fill="#137fec" r="4" stroke="white" stroke-width="2">
+                                        </circle>
+                                        <circle cx="400" cy="90" fill="#137fec" r="4" stroke="white" stroke-width="2">
+                                        </circle>
+                                        <circle cx="600" cy="50" fill="#137fec" r="4" stroke="white" stroke-width="2">
+                                        </circle>
+                                    </svg>
+                                    <!-- Time Labels -->
+                                    <div
+                                        class="flex justify-between mt-2 text-xs text-slate-500 dark:text-slate-400 font-medium px-2">
+                                        <span>8 AM</span>
+                                        <span>10 AM</span>
+                                        <span>12 PM</span>
+                                        <span>2 PM</span>
+                                        <span>4 PM</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Recent Activity Table -->
+                            <div
+                                class="bg-surface-light dark:bg-surface-dark rounded-2xl border border-border-light dark:border-border-dark overflow-hidden shadow-sm">
+                                <div
+                                    class="px-6 py-5 border-b border-border-light dark:border-border-dark flex justify-between items-center">
+                                    <h3 class="text-lg font-bold text-slate-900 dark:text-white">Recent Entries</h3>
+                                    <a class="text-primary text-sm font-medium hover:underline" href="#">View All</a>
+                                </div>
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-left border-collapse">
+                                        <thead class="bg-slate-50 dark:bg-slate-800/50">
+                                            <tr>
+                                                <th
+                                                    class="px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                                    User</th>
+                                                <th
+                                                    class="px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                                    Role</th>
+                                                <th
+                                                    class="px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                                    Time</th>
+                                                <th
+                                                    class="px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                                    Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-border-light dark:divide-border-dark">
+                                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
+                                                <td class="px-6 py-4">
+                                                    <div class="flex items-center gap-3">
+                                                        <div
+                                                            class="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                                                            <img alt="Student portrait"
+                                                                class="w-full h-full object-cover"
+                                                                data-alt="Close up of a young man smiling"
+                                                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuA_5FQGoxG-8WAJZLFWtpKoIIs5b3r4q3Oda1AHj8DLjWO3Epq-z7opW1BcgGPFKpdcD-fL9pJf-AHNn3N9w96NQuFrWYiS8c0AI21hCXbRXGd8bIWFYnlzd7ixWR3briu0ohW_8q1LfUretVdJ8o-3TphP3q19qVOjv6ufScXhzSB6ZerxQiCiJ2XC4Yja6I2Mqr4o9QQQKPGtaCNUF1dir4mDuT6s0YbvgL1F0J1io8y79sO6IoAD5k1ZfwcsNH-W-bjvFtX70QIx" />
+                                                        </div>
+                                                        <span
+                                                            class="text-sm font-medium text-slate-900 dark:text-white">Michael
+                                                            Chen</span>
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-4 text-sm text-slate-500 dark:text-slate-400">Student
+                                                </td>
+                                                <td class="px-6 py-4 text-sm text-slate-500 dark:text-slate-400">09:42
+                                                    AM</td>
+                                                <td class="px-6 py-4">
+                                                    <span
+                                                        class="px-2 py-1 text-xs font-semibold text-green-600 bg-green-100 dark:bg-green-900/30 dark:text-green-400 rounded-full">On
+                                                        Time</span>
+                                                </td>
+                                            </tr>
+                                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
+                                                <td class="px-6 py-4">
+                                                    <div class="flex items-center gap-3">
+                                                        <div
+                                                            class="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                                                            <img alt="Teacher portrait"
+                                                                class="w-full h-full object-cover"
+                                                                data-alt="Close up of a young woman smiling"
+                                                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuDMbrMbPlUeiWHyZtD7CPiG9r00TsWOY_vW0wyC72oe3jxJIRE8RufaoXjtfdENEwJJAa70PDV11EScc-dQji7jcsstS-HIKjgLlDvAWBxyjblonODV2HS1cbZ2clWbaB4Jx_VMk9jqAQpF4Sqvt_tVxZIJ9ctiCVBAz-8blNN3REEa5it7BeXoHc7HE-vamS2zAw2DkvUyQbinKFxyKRYQqaw4eIuBc1YCrFDuRZlQmWZS4YQiOLBMGPBQAyZBL2lSE8eY1Cf0kXi-" />
+                                                        </div>
+                                                        <span
+                                                            class="text-sm font-medium text-slate-900 dark:text-white">Sarah
+                                                            Jenkins</span>
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-4 text-sm text-slate-500 dark:text-slate-400">Faculty
+                                                </td>
+                                                <td class="px-6 py-4 text-sm text-slate-500 dark:text-slate-400">09:45
+                                                    AM</td>
+                                                <td class="px-6 py-4">
+                                                    <span
+                                                        class="px-2 py-1 text-xs font-semibold text-amber-600 bg-amber-100 dark:bg-amber-900/30 dark:text-amber-400 rounded-full">Late</span>
+                                                </td>
+                                            </tr>
+                                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
+                                                <td class="px-6 py-4">
+                                                    <div class="flex items-center gap-3">
+                                                        <div
+                                                            class="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                                                            <div
+                                                                class="w-full h-full bg-primary/20 flex items-center justify-center text-primary text-xs font-bold">
+                                                                JD</div>
+                                                        </div>
+                                                        <span
+                                                            class="text-sm font-medium text-slate-900 dark:text-white">John
+                                                            Doe</span>
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-4 text-sm text-slate-500 dark:text-slate-400">Student
+                                                </td>
+                                                <td class="px-6 py-4 text-sm text-slate-500 dark:text-slate-400">09:48
+                                                    AM</td>
+                                                <td class="px-6 py-4">
+                                                    <span
+                                                        class="px-2 py-1 text-xs font-semibold text-green-600 bg-green-100 dark:bg-green-900/30 dark:text-green-400 rounded-full">On
+                                                        Time</span>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Right Column: Quick Actions & Alerts -->
+                        <div class="space-y-6">
+                            <!-- Quick Actions -->
+                            <div
+                                class="bg-surface-light dark:bg-surface-dark rounded-2xl border border-border-light dark:border-border-dark p-6 shadow-sm">
+                                <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-4">Quick Actions</h3>
+                                <div class="space-y-3">
+                                    <button
+                                        class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors group">
+                                        <div class="flex items-center gap-3">
+                                            <div class="p-2 rounded-lg bg-blue-100 dark:bg-blue-900/30 text-primary">
+                                                <span class="material-symbols-outlined">person_add</span>
+                                            </div>
+                                            <span class="text-sm font-medium text-slate-700 dark:text-slate-200">Approve
+                                                Faculty</span>
+                                        </div>
+                                        <span
+                                            class="material-symbols-outlined text-slate-400 group-hover:text-primary text-sm">arrow_forward_ios</span>
+                                    </button>
+                                    <button
+                                        class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors group">
+                                        <div class="flex items-center gap-3">
+                                            <div
+                                                class="p-2 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400">
+                                                <span class="material-symbols-outlined">description</span>
+                                            </div>
+                                            <span
+                                                class="text-sm font-medium text-slate-700 dark:text-slate-200">Generate
+                                                Monthly Report</span>
+                                        </div>
+                                        <span
+                                            class="material-symbols-outlined text-slate-400 group-hover:text-primary text-sm">arrow_forward_ios</span>
+                                    </button>
+                                    <button
+                                        class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors group">
+                                        <div class="flex items-center gap-3">
+                                            <div
+                                                class="p-2 rounded-lg bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400">
+                                                <span class="material-symbols-outlined">settings_suggest</span>
+                                            </div>
+                                            <span
+                                                class="text-sm font-medium text-slate-700 dark:text-slate-200">Institute
+                                                Settings</span>
+                                        </div>
+                                        <span
+                                            class="material-symbols-outlined text-slate-400 group-hover:text-primary text-sm">arrow_forward_ios</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <!-- Anomalies List -->
+                            <div
+                                class="bg-surface-light dark:bg-surface-dark rounded-2xl border border-border-light dark:border-border-dark p-6 shadow-sm">
+                                <div class="flex justify-between items-center mb-4">
+                                    <h3 class="text-lg font-bold text-slate-900 dark:text-white">Anomalies</h3>
+                                    <span
+                                        class="text-xs font-semibold bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 px-2 py-0.5 rounded-full">3
+                                        New</span>
+                                </div>
+                                <div class="space-y-4">
+                                    <div
+                                        class="flex gap-3 items-start pb-4 border-b border-border-light dark:border-border-dark last:border-0 last:pb-0">
+                                        <div class="w-2 h-2 mt-2 rounded-full bg-red-500 flex-shrink-0"></div>
+                                        <div>
+                                            <p class="text-sm font-medium text-slate-900 dark:text-white">Unexpected
+                                                Absence Spike</p>
+                                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Grade 11-B
+                                                shows 45% absence today.</p>
+                                            <button
+                                                class="text-xs font-semibold text-primary mt-2 hover:underline">Investigate</button>
+                                        </div>
+                                    </div>
+                                    <div
+                                        class="flex gap-3 items-start pb-4 border-b border-border-light dark:border-border-dark last:border-0 last:pb-0">
+                                        <div class="w-2 h-2 mt-2 rounded-full bg-amber-500 flex-shrink-0"></div>
+                                        <div>
+                                            <p class="text-sm font-medium text-slate-900 dark:text-white">Unrecognized
+                                                ID</p>
+                                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Gate 3 Sensor
+                                                detected unknown ID card.</p>
+                                            <button class="text-xs font-semibold text-primary mt-2 hover:underline">View
+                                                Log</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Upcoming Calendar Snippet -->
+                            <div
+                                class="bg-gradient-to-br from-primary to-blue-600 rounded-2xl p-6 text-white shadow-lg shadow-primary/20">
+                                <div class="flex justify-between items-start mb-6">
+                                    <div>
+                                        <p class="text-blue-100 text-sm font-medium">Next Event</p>
+                                        <h3 class="text-xl font-bold mt-1">Faculty Meeting</h3>
+                                    </div>
+                                    <div class="bg-white/20 backdrop-blur-sm p-2 rounded-lg">
+                                        <span class="material-symbols-outlined text-white">event</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2 mb-4">
+                                    <span class="material-symbols-outlined text-sm text-blue-100">schedule</span>
+                                    <p class="text-sm text-blue-50">Today, 2:00 PM - 3:30 PM</p>
+                                </div>
+                                <div class="flex -space-x-2 overflow-hidden mb-4">
+                                    <img alt="Faculty member"
+                                        class="inline-block h-8 w-8 rounded-full ring-2 ring-blue-600 object-cover"
+                                        data-alt="Portrait of a smiling man"
+                                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuB9JTgkXlVKnPi4AFhCGrJkj8FsaNpDLMv4oz_N0-GrOud5mQZjzhLsttbRA1eO0M2gVFB3IIXtXOnuShy9D5eU6jTfp0w_1BbdvUcDr7OROJU6IlkQPtKkBj7qyqGZTnJYOAPRbw43TimjHLF1qkkouwkSf8-wx-0wXRkKJ4Ft_KIa6UZbCuRNHNZSQ1p_LT-B2HLDO1y3Y4oRrmEew1fCLYWz8bLj4TL29eeo7LWDSA49nzk18gAFoqqfQKF9H_EdgxhTH53RjiBc" />
+                                    <img alt="Faculty member"
+                                        class="inline-block h-8 w-8 rounded-full ring-2 ring-blue-600 object-cover"
+                                        data-alt="Portrait of a smiling woman"
+                                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuD7e9E2zjYHSLgZ1u5h61rdHXtTkJNCFRzmn5xDCCON3qQtYubRUmezzaSwIlymSTDIeAcXAsudBXVf7DtdIrbLfr-ov23MQnJjJg5T74VstyS9TeVsRz3HSwqEvMVA1OgBUsMh4p11FJIBQXkOoEzIFnPy4_Yt0iq56z1YkrO-RYEO3mUPC915oN_QmXkjdUTA5ary_Mw1LwE8GdCW_01TUnJibcCso1FJNOX1XMohANby3SvfLG11FfYl3McXHUBNZFaxyIPEHpFT" />
+                                    <img alt="Faculty member"
+                                        class="inline-block h-8 w-8 rounded-full ring-2 ring-blue-600 object-cover"
+                                        data-alt="Portrait of a smiling man"
+                                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuCGyO3LjUMLEwWTn7qW67Ii62APHbzxWblgBEWMZHRaInbYiQOVn98fQ3r7WTd_2XeGXOSpge5Xc931gc-hfa03ZtIX40CJF3F3mqUmmk_-Aj0wHb6zJC9x6RE8p9Di8ikz90s_tLbXWHZkFNmLLK4drodU4NFQalD9j4TSPrW5rUS00lBWcuum1JgLeyb10PaODT2LkpFfLVG-sY9JGBYSQyBEHV7jVk9DWJUwONThbX326AEF8S2z5heVJVlIv1k0vV8OBLCnN1Rq" />
+                                    <div
+                                        class="h-8 w-8 rounded-full ring-2 ring-blue-600 bg-white/20 flex items-center justify-center text-xs font-medium text-white">
+                                        +5</div>
+                                </div>
+                                <button
+                                    class="w-full py-2 bg-white text-primary font-semibold rounded-lg text-sm hover:bg-blue-50 transition-colors">
+                                    View Details
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+
+</html>

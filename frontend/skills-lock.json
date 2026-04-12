@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "skills": {
+    "find-skills": {
+      "source": "vercel-labs/skills",
+      "sourceType": "github",
+      "computedHash": "9e1c8b3103f92fa8092568a44fe64858de7c5c9dc65ce4bea8f168080e889cfd"
+    },
+    "insforge": {
+      "source": "insforge/agent-skills",
+      "sourceType": "github",
+      "computedHash": "a9370ea5c4ae6a47f11d2c83b7883d996664e797529265fb10fa237a7e093bd9"
+    },
+    "insforge-cli": {
+      "source": "insforge/agent-skills",
+      "sourceType": "github",
+      "computedHash": "e497f1bbeecee19170f5c39341629bdcfcce482ab989c4cff9456e44ae029f4c"
+    },
+    "insforge-debug": {
+      "source": "insforge/agent-skills",
+      "sourceType": "github",
+      "computedHash": "4c46cf483f3e32d1b0ff4c7d7b1f571eb973f111a851a6e5a01610b267298ec5"
+    }
+  }
+}

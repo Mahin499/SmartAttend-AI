@@ -1,0 +1,35 @@
+# Dependency directories
+node_modules/
+venv/
+.venv/
+__pycache__/
+
+# Build directories
+.next/
+dist/
+build/
+.dist/
+
+# Env files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# IDE files
+.vscode/
+.idea/
+.cursor/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Project specific
+yolov8n.pt
+*.log
+*.err
+ngrok.*
+dataset.sql
+final_students.sql

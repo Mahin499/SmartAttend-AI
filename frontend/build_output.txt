@@ -1,0 +1,54 @@
+
+> frontend@0.1.0 build
+> next build
+
+Γû▓ Next.js 16.1.6 (Turbopack)
+- Environments: .env.local
+
+ΓÜá The "middleware" file convention is deprecated. Please use "proxy" instead. Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+  Creating an optimized production build ...
+Γ£ô Compiled successfully in 2.5min
+  Running TypeScript ...
+  Collecting page data using 7 workers ...
+  Generating static pages using 7 workers (0/29) ...
+  Generating static pages using 7 workers (7/29) 
+  Generating static pages using 7 workers (14/29) 
+  Generating static pages using 7 workers (21/29) 
+Γ£ô Generating static pages using 7 workers (29/29) in 984.0ms
+  Finalizing page optimization ...
+
+Route (app)
+Γöî Γùï /
+Γö£ Γùï /_not-found
+Γö£ Γùï /ai-validation
+Γö£ ╞Æ /api/ai-validation/confirm
+Γö£ ╞Æ /api/ai/approve
+Γö£ ╞Æ /api/ai/approve-high-confidence
+Γö£ ╞Æ /api/ai/detections
+Γö£ ╞Æ /api/auth
+Γö£ ╞Æ /api/classes
+Γö£ ╞Æ /api/faculty-approvals
+Γö£ ╞Æ /api/faculty-register
+Γö£ ╞Æ /api/institutes
+Γö£ Γùï /classes
+Γö£ Γùï /dashboard
+Γö£ Γùï /faculty
+Γö£ Γùï /live-session
+Γö£ Γùï /login
+Γö£ Γùï /meetings
+Γö£ Γùï /notifications
+Γö£ Γùï /oauth-complete
+Γö£ Γùï /register
+Γö£ Γùï /reports/monthly
+Γö£ Γùï /reports/period-wise
+Γö£ Γùï /reports/whole-day
+Γö£ Γùï /settings
+Γö£ Γùï /students
+Γöö Γùï /verify-email
+
+
+╞Æ Proxy (Middleware)
+
+Γùï  (Static)   prerendered as static content
+╞Æ  (Dynamic)  server-rendered on demand
+

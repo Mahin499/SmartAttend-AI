@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <title>AI Anomaly &amp; Engagement Panel</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&amp;display=swap"
+    rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+    rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#137fec",
+            "background-light": "#f6f7f8",
+            "background-dark": "#111418",
+          },
+          fontFamily: {
+            "display": ["Inter", "sans-serif"]
+          },
+          borderRadius: {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+        },
+      },
+    }
+  </script>
+</head>
+
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 font-display antialiased">
+  <div class="relative flex h-full min-h-screen w-full bg-background-light dark:bg-background-dark overflow-x-hidden">
+    <div class="flex flex-col w-80 bg-[#111418] border-r border-[#293038] fixed h-full z-20">
+      <div class="flex items-center gap-3 px-6 py-6 border-b border-[#293038]">
+        <div class="bg-center bg-no-repeat bg-cover rounded-full h-10 w-10 shrink-0" data-alt="School Logo"
+          style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuCCnIW03_RfOdGIbt2x6N8PjMCoyvbhDALCg2iIS1UDNVvuRQNlgMwh0BTOcsWZPTRzBPGJEw0o8LAn-Ag4Ats9ismO3TND0a9fSNTDeAgyhm9OvdLllu0Sl51UnWGGuJXG08nFI7lHDSzDSshbVjjsxmqRLfsrT1wYpmQ_5ZZXaA4N9F68a6y2J7_vlBodX85yASn4VO5HND9I_7PssLP9oTh5CNGA7D4F11iorWneF2KKSMchuoN16xO-1pmoEhxXfKXp8VccXCVy");'>
+        </div>
+        <div class="flex flex-col">
+          <h1 class="text-white text-base font-bold leading-normal">Smart Attendance</h1>
+          <p class="text-[#9dabb9] text-sm font-normal leading-normal">Admin Panel</p>
+        </div>
+      </div>
+      <div class="flex flex-col gap-2 p-4 flex-1 overflow-y-auto">
+        <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[#9dabb9] hover:bg-[#1c2127] hover:text-white transition-colors group"
+          href="code copy 4.html">
+          <span class="material-symbols-outlined text-[#9dabb9] group-hover:text-white">dashboard</span>
+          <p class="text-sm font-medium leading-normal">Dashboard</p>
+        </a>
+        <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[#9dabb9] hover:bg-[#1c2127] hover:text-white transition-colors group"
+          href="faculty-dashboard.html">
+          <span class="material-symbols-outlined text-[#9dabb9] group-hover:text-white">group</span>
+          <p class="text-sm font-medium leading-normal">Faculty</p>
+        </a>
+        <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[#9dabb9] hover:bg-[#1c2127] hover:text-white transition-colors group"
+          href="code copy 5.html">
+          <span class="material-symbols-outlined text-[#9dabb9] group-hover:text-white">school</span>
+          <p class="text-sm font-medium leading-normal">Students</p>
+        </a>
+        <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[#9dabb9] hover:bg-[#1c2127] hover:text-white transition-colors group"
+          href="code copy.html">
+          <span class="material-symbols-outlined text-[#9dabb9] group-hover:text-white">description</span>
+          <p class="text-sm font-medium leading-normal">Attendance Reports</p>
+        </a>
+        <div class="my-2 border-t border-[#293038]"></div>
+        <div class="px-3 py-2">
+          <p class="text-[#637587] text-xs font-semibold uppercase tracking-wider">AI Systems</p>
+        </div>
+        <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-primary/20 text-primary border border-primary/20"
+          href="code.html">
+          <span class="material-symbols-outlined text-primary fill-1">memory</span>
+          <p class="text-sm font-medium leading-normal">AI Validation</p>
+        </a>
+        <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[#9dabb9] hover:bg-[#1c2127] hover:text-white transition-colors group"
+          href="classes.html">
+          <span class="material-symbols-outlined text-[#9dabb9] group-hover:text-white">settings_system_daydream</span>
+          <p class="text-sm font-medium leading-normal">Model Config</p>
+        </a>
+      </div>
+      <div class="p-4 border-t border-[#293038]">
+        <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[#9dabb9] hover:bg-[#1c2127] hover:text-white transition-colors group"
+          href="index.html">
+          <span class="material-symbols-outlined text-[#9dabb9] group-hover:text-white">logout</span>
+          <p class="text-sm font-medium leading-normal">Logout</p>
+        </a>
+      </div>
+    </div>
+    <div class="flex-1 flex flex-col ml-80 min-w-0">
+      <header
+        class="h-16 border-b border-[#293038] bg-[#111418] flex items-center justify-between px-8 sticky top-0 z-10">
+        <div class="flex items-center gap-2">
+          <a class="text-[#9dabb9] text-sm font-medium hover:text-white transition-colors" href="#">Dashboard</a>
+          <span class="text-[#4b5563] text-sm">/</span>
+          <span class="text-white text-sm font-medium">AI Validation Queue</span>
+        </div>
+        <div class="flex items-center gap-4">
+          <button
+            class="relative p-2 text-[#9dabb9] hover:text-white transition-colors rounded-full hover:bg-[#1c2127]">
+            <span class="material-symbols-outlined">notifications</span>
+            <span class="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-red-500 border border-[#111418]"></span>
+          </button>
+          <div class="h-8 w-8 rounded-full bg-cover bg-center border border-[#293038]" data-alt="User Avatar"
+            style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuBdPSH6X0ABo-oLvluN6ufZitH1yz8ZOZvjz8ueqaqOmAw3sRC8YADb3yuTUOvJKUx2uce3YNCOoGJLJMFCOVEaPmnPzAm80NqpK0HhC7k4baCv6M-WGxWUHYXTcg8Z5o40WRvso-W6OLVgrqib584k3VUdZqyg5hbJDtNjzxrNGLPvxW_Flq1OSqFwT22pRNGTbdK1Ky52wZO44sF13VG2Jo-KDgWqa3p1bZOq9rFriUZ9gfjWdRGDClzRR17deaFK_Fj-YYzJ94Lg");'>
+          </div>
+        </div>
+      </header>
+      <main class="flex-1 p-8 overflow-y-auto">
+        <div class="max-w-[1400px] mx-auto flex flex-col gap-8">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div class="flex flex-col gap-2">
+              <h1 class="text-3xl font-bold text-white tracking-tight">AI Anomaly &amp; Engagement Panel</h1>
+              <p class="text-[#9dabb9] max-w-2xl">Review low-confidence detections flagged by Face Recognition. Includes
+                real-time liveness checks and engagement analysis powered by Gemini AI.</p>
+            </div>
+            <div class="flex gap-3">
+              <button
+                class="flex items-center gap-2 h-10 px-4 rounded-lg bg-[#1c2127] hover:bg-[#293038] text-white border border-[#293038] transition-colors text-sm font-medium">
+                <span class="material-symbols-outlined text-[20px]">filter_list</span>
+                Filter
+              </button>
+              <button
+                class="flex items-center gap-2 h-10 px-4 rounded-lg bg-primary hover:bg-primary/90 text-white transition-colors text-sm font-medium">
+                <span class="material-symbols-outlined text-[20px]">check_circle</span>
+                Approve All High Confidence
+              </button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <div class="p-5 rounded-xl bg-[#1c2127] border border-[#293038] shadow-sm">
+              <div class="flex justify-between items-start mb-4">
+                <div class="p-2 bg-[#111418] rounded-lg border border-[#293038] text-[#9dabb9]">
+                  <span class="material-symbols-outlined">face</span>
+                </div>
+                <span
+                  class="flex items-center text-emerald-500 bg-emerald-500/10 px-2 py-0.5 rounded text-xs font-medium">+12%</span>
+              </div>
+              <p class="text-[#9dabb9] text-sm font-medium">Total Scans Today</p>
+              <p class="text-white text-2xl font-bold mt-1">1,245</p>
+            </div>
+            <div class="p-5 rounded-xl bg-[#1c2127] border border-[#293038] shadow-sm">
+              <div class="flex justify-between items-start mb-4">
+                <div class="p-2 bg-[#111418] rounded-lg border border-[#293038] text-[#9dabb9]">
+                  <span class="material-symbols-outlined">warning</span>
+                </div>
+                <span
+                  class="flex items-center text-orange-500 bg-orange-500/10 px-2 py-0.5 rounded text-xs font-medium">+2%</span>
+              </div>
+              <p class="text-[#9dabb9] text-sm font-medium">Flagged Anomalies</p>
+              <p class="text-white text-2xl font-bold mt-1">32</p>
+            </div>
+            <div class="p-5 rounded-xl bg-[#1c2127] border border-[#293038] shadow-sm">
+              <div class="flex justify-between items-start mb-4">
+                <div class="p-2 bg-[#111418] rounded-lg border border-[#293038] text-[#9dabb9]">
+                  <span class="material-symbols-outlined">auto_awesome</span>
+                </div>
+                <span
+                  class="flex items-center text-emerald-500 bg-emerald-500/10 px-2 py-0.5 rounded text-xs font-medium">+5%</span>
+              </div>
+              <p class="text-[#9dabb9] text-sm font-medium">Auto-Verified by AI</p>
+              <p class="text-white text-2xl font-bold mt-1">24</p>
+            </div>
+            <div class="p-5 rounded-xl bg-[#1c2127] border border-[#293038] shadow-sm">
+              <div class="flex justify-between items-start mb-4">
+                <div class="p-2 bg-[#111418] rounded-lg border border-[#293038] text-[#9dabb9]">
+                  <span class="material-symbols-outlined">psychology</span>
+                </div>
+                <span
+                  class="flex items-center text-red-400 bg-red-400/10 px-2 py-0.5 rounded text-xs font-medium">-3%</span>
+              </div>
+              <p class="text-[#9dabb9] text-sm font-medium">Avg. Engagement</p>
+              <p class="text-white text-2xl font-bold mt-1">87%</p>
+            </div>
+            <div class="p-5 rounded-xl bg-[#1c2127] border border-[#293038] shadow-sm">
+              <div class="flex justify-between items-start mb-4">
+                <div class="p-2 bg-[#111418] rounded-lg border border-[#293038] text-[#9dabb9]">
+                  <span class="material-symbols-outlined">pending_actions</span>
+                </div>
+                <span
+                  class="flex items-center text-emerald-500 bg-emerald-500/10 px-2 py-0.5 rounded text-xs font-medium">-10%</span>
+              </div>
+              <p class="text-[#9dabb9] text-sm font-medium">Pending Review</p>
+              <p class="text-white text-2xl font-bold mt-1">8</p>
+            </div>
+          </div>
+          <div class="border border-[#293038] rounded-xl overflow-hidden bg-[#1c2127] shadow-sm">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-[#111418] border-b border-[#293038]">
+                    <th class="py-4 px-6 text-xs font-medium text-[#9dabb9] uppercase tracking-wider w-[240px]">Student
+                      Identity</th>
+                    <th
+                      class="py-4 px-6 text-xs font-medium text-[#9dabb9] uppercase tracking-wider text-center w-[160px]">
+                      Comparison</th>
+                    <th class="py-4 px-6 text-xs font-medium text-[#9dabb9] uppercase tracking-wider w-[140px]">
+                      Confidence</th>
+                    <th class="py-4 px-6 text-xs font-medium text-[#9dabb9] uppercase tracking-wider">Gemini AI Analysis
+                      &amp; Engagement</th>
+                    <th
+                      class="py-4 px-6 text-xs font-medium text-[#9dabb9] uppercase tracking-wider w-[180px] text-right">
+                      Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#293038]">
+                  <tr class="group hover:bg-[#22282f] transition-colors">
+                    <td class="py-4 px-6 align-top">
+                      <div class="flex flex-col">
+                        <span class="text-white font-medium text-sm">Rahul Sharma</span>
+                        <span class="text-[#9dabb9] text-xs">Class 10-A • ID: #9821</span>
+                        <div class="mt-2 flex items-center gap-1.5 text-xs text-[#637587]">
+                          <span class="material-symbols-outlined text-[14px]">schedule</span>
+                          08:42 AM Today
+                        </div>
+                      </div>
+                    </td>
+                    <td class="py-4 px-6 align-top">
+                      <div class="flex items-center justify-center gap-2">
+                        <div class="h-12 w-12 rounded-lg bg-cover bg-center ring-1 ring-[#293038]"
+                          data-alt="Captured Face"
+                          style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuD1YAItKPPXmWr9NYKgR__KoYiHhz85kNj8PIsUJmv_65eN9HaBVhQ1zkFSriDijdaXqS8PZfyTHhWCFFJMK5PUOyCiRw-ERPMdqIdm_smTmV_3bnv5RnewqpYgR1FHPjV0IBlAK00P1BTLsUxoQwJLYXTh9_pjWfS3CqhZYIY35r_0QXjVCdJyBD6xYNbKs6viTqoqSHj-h_slVTA0Pti1Twlt7MdVeDJffeXa6WArmuy8W8hYMuZIKo3VIyarOV1x-7t-z_gbRMUj");'>
+                        </div>
+                        <span class="material-symbols-outlined text-[#637587] text-[16px]">arrow_forward</span>
+                        <div class="h-12 w-12 rounded-lg bg-cover bg-center ring-1 ring-primary/50"
+                          data-alt="Registered Profile"
+                          style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDx0zr0xcH4GmfgIh9g1nzMqbI02z3CCO_-i4b7eH2qlO71Epmrfh6DPHuvuiSOrdpUtnJAiZY7sWTwaRFFe8t0fyL8uLWy9fRsXAzbW4FOTUjnZI_K0HX76i09ZpjAlzK-0Jr6dy70_KZ79sSbEBYD1HgkCjeI-JqkALnLPyqtOPgnjsSjU95rz5d_cvRDj3hm4lDCNRhEp3TAxH9lRk1adamgCmm1-lTSLyMDEf-RE55EMVZCPK6kYMoO4oJ5UZsXVV0Sos6McQ8-");'>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="py-4 px-6 align-top">
+                      <div class="flex items-center gap-2">
+                        <div class="h-2 w-full bg-[#111418] rounded-full overflow-hidden flex-1 max-w-[80px]">
+                          <div class="h-full bg-yellow-500 w-[82%]"></div>
+                        </div>
+                        <span class="text-yellow-500 text-xs font-bold">82%</span>
+                      </div>
+                      <span class="text-[#637587] text-[10px] mt-1 block">Threshold: 85%</span>
+                    </td>
+                    <td class="py-4 px-6 align-top">
+                      <div class="flex flex-col gap-2">
+                        <div class="flex items-center gap-3">
+                          <div
+                            class="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-400/10 border border-emerald-400/20">
+                            <span class="material-symbols-outlined text-emerald-400 text-[14px]">visibility</span>
+                            <span class="text-emerald-400 text-xs font-medium">Attentive</span>
+                          </div>
+                          <div class="flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-primary text-[16px]">auto_awesome</span>
+                            <span class="text-white text-sm font-medium">Verified Match</span>
+                          </div>
+                        </div>
+                        <p class="text-[#9dabb9] text-xs leading-relaxed">
+                          Low lighting detected. Facial landmarks align despite shadow. Subject is maintaining direct
+                          eye contact with high alertness score.
+                        </p>
+                      </div>
+                    </td>
+                    <td class="py-4 px-6 align-top text-right">
+                      <div class="flex justify-end gap-2">
+                        <button
+                          class="p-2 rounded-lg text-red-400 hover:bg-red-400/10 hover:text-red-300 transition-colors border border-transparent hover:border-red-400/20"
+                          title="Reject">
+                          <span class="material-symbols-outlined text-[20px]">close</span>
+                        </button>
+                        <button
+                          class="flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg bg-primary text-white text-xs font-semibold hover:bg-primary/90 transition-colors shadow-sm shadow-blue-500/20">
+                          <span class="material-symbols-outlined text-[16px]">check</span>
+                          Confirm
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr class="group hover:bg-[#22282f] transition-colors">
+                    <td class="py-4 px-6 align-top">
+                      <div class="flex flex-col">
+                        <span class="text-white font-medium text-sm">Anjali Gupta</span>
+                        <span class="text-[#9dabb9] text-xs">Class 12-B • ID: #9845</span>
+                        <div class="mt-2 flex items-center gap-1.5 text-xs text-[#637587]">
+                          <span class="material-symbols-outlined text-[14px]">schedule</span>
+                          08:45 AM Today
+                        </div>
+                      </div>
+                    </td>
+                    <td class="py-4 px-6 align-top">
+                      <div class="flex items-center justify-center gap-2">
+                        <div class="h-12 w-12 rounded-lg bg-cover bg-center ring-1 ring-[#293038]"
+                          data-alt="Captured Face"
+                          style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDmGBqYRzfH2RKVGHBYGmMdVwrh0j6XgTuPk_z0_GXX4vLzU0ICfLYvVSsVVPzi1aWbUZhkOQ80dFZKCmhMABeBeRcstef2vnCQ3u_90n81gLs_bOXp0RmpTvfN3xzGBe34JjFOTjALrcAm9y4RshEXloHv_EWv083KyYUePRPGDnEHMjkcvb_tGJw8xPwcG1cgTXrA2JIwejQ4xny9xW1s3h-WH5gtLXz_t0tiDlr8vtZzpibtQ2TsZwp_eUaUh0FgheSGD1CdL9tL");'>
+                        </div>
+                        <span class="material-symbols-outlined text-[#637587] text-[16px]">arrow_forward</span>
+                        <div class="h-12 w-12 rounded-lg bg-cover bg-center ring-1 ring-primary/50"
+                          data-alt="Registered Profile"
+                          style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuAGErj0KiYmktOfZqLo62YWiA9vZWvFRCmCVvAAIEvC89ioqoVFykOXsewU08In7NB_eQo90Upal16llHt2kwsmIuloiVScTWjHZy0PR7QdbIao7shErizHJIhFaYP9IG0sTSwn30s6O8Sf08OjV6nd7K_KrnN_3S-mhLXbbaVgJKjDUproDq3ffV-eFGaBCbCp_SvvyZQkrFtfl276bAT5hLnoEjY7Kf36yPT7KKZlQonaHeHj0rQqKVqLVFD-g0XDIe0ynUzY9Wqa");'>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="py-4 px-6 align-top">
+                      <div class="flex items-center gap-2">
+                        <div class="h-2 w-full bg-[#111418] rounded-full overflow-hidden flex-1 max-w-[80px]">
+                          <div class="h-full bg-red-500 w-[60%]"></div>
+                        </div>
+                        <span class="text-red-500 text-xs font-bold">60%</span>
+                      </div>
+                      <span class="text-[#637587] text-[10px] mt-1 block">Critical Low</span>
+                    </td>
+                    <td class="py-4 px-6 align-top">
+                      <div class="flex flex-col gap-2">
+                        <div class="flex items-center gap-3">
+                          <div
+                            class="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-indigo-400/10 border border-indigo-400/20">
+                            <span class="material-symbols-outlined text-indigo-400 text-[14px]">bedtime</span>
+                            <span class="text-indigo-400 text-xs font-medium">Drowsy Detected</span>
+                          </div>
+                          <div class="flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-orange-500 text-[16px]">warning</span>
+                            <span class="text-white text-sm font-medium">Anomaly Detected</span>
+                          </div>
+                        </div>
+                        <p class="text-[#9dabb9] text-xs leading-relaxed">
+                          Significant occlusion detected (likely medical mask). Eyelid closure rate suggests drowsiness
+                          or fatigue.
+                        </p>
+                      </div>
+                    </td>
+                    <td class="py-4 px-6 align-top text-right">
+                      <div class="flex justify-end gap-2">
+                        <button
+                          class="p-2 rounded-lg text-red-400 hover:bg-red-400/10 hover:text-red-300 transition-colors border border-transparent hover:border-red-400/20"
+                          title="Reject">
+                          <span class="material-symbols-outlined text-[20px]">close</span>
+                        </button>
+                        <button
+                          class="flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg bg-[#293038] text-white text-xs font-semibold hover:bg-[#343b45] transition-colors border border-[#3b4754]">
+                          <span class="material-symbols-outlined text-[16px]">visibility</span>
+                          Investigate
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr class="group hover:bg-[#22282f] transition-colors">
+                    <td class="py-4 px-6 align-top">
+                      <div class="flex flex-col">
+                        <span class="text-white font-medium text-sm">Priya K.</span>
+                        <span class="text-[#9dabb9] text-xs">Class 10-A • ID: #9901</span>
+                        <div class="mt-2 flex items-center gap-1.5 text-xs text-[#637587]">
+                          <span class="material-symbols-outlined text-[14px]">schedule</span>
+                          08:50 AM Today
+                        </div>
+                      </div>
+                    </td>
+                    <td class="py-4 px-6 align-top">
+                      <div class="flex items-center justify-center gap-2">
+                        <div class="h-12 w-12 rounded-lg bg-cover bg-center ring-1 ring-[#293038]"
+                          data-alt="Captured Face"
+                          style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuCuUYFXdHASendf3s-qiUZwGNs9WH_-9bGICFPlzIS0EdW_KDFWdqQ1V1dNdq8bBP00CaET7de3cZS_w3GUFT18AB8IYu0ZC2Mf4lSZo5bz7Btb9JG7Pc5ecLXhF3-C5RKw3QCX5HxMmPehiMS0fshqc6xeff0-IQ9EfXKbu4pvNd-X51wmrV_DWrQ8DvkZ_-nRGwOOnLsJNm5ld-l0ZkEHBH2M6Kz1gMl7YMy6rMJ-nowCItHyr2xgs0fd64uOJ-E833js2A-wfFdk");'>
+                        </div>
+                        <span class="material-symbols-outlined text-[#637587] text-[16px]">arrow_forward</span>
+                        <div class="h-12 w-12 rounded-lg bg-cover bg-center ring-1 ring-primary/50"
+                          data-alt="Registered Profile"
+                          style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuA5Ap0d6Hi0fFjeRNmL1Y9KLdUoNMXU8r2TS5jL7RZhx_F43IBidiQEwZ6ifEtRTj2wS2HqLe0cESLZ6iDSGIkYJKeldqXy4ZBuGRmDAo88NBDK5V5TwQF7b7pihe2-B6GmwYAbj8GXSA4SUvIJ1RSGSRIqDqJW-ETFwKtrktr79KmR_g42cfj46_dQUAujAwBQgAvf1rWr0csrEPASFka2dxEy3cNmwRDeVdhI3irmIRXKZh-NJZJF06jFdxhve5TScbGoDyVqg5dp");'>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="py-4 px-6 align-top">
+                      <div class="flex items-center gap-2">
+                        <div class="h-2 w-full bg-[#111418] rounded-full overflow-hidden flex-1 max-w-[80px]">
+                          <div class="h-full bg-yellow-500 w-[81%]"></div>
+                        </div>
+                        <span class="text-yellow-500 text-xs font-bold">81%</span>
+                      </div>
+                      <span class="text-[#637587] text-[10px] mt-1 block">Threshold: 85%</span>
+                    </td>
+                    <td class="py-4 px-6 align-top">
+                      <div class="flex flex-col gap-2">
+                        <div class="flex items-center gap-3">
+                          <div
+                            class="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-400/10 border border-emerald-400/20">
+                            <span class="material-symbols-outlined text-emerald-400 text-[14px]">visibility</span>
+                            <span class="text-emerald-400 text-xs font-medium">Attentive</span>
+                          </div>
+                          <div class="flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-primary text-[16px]">auto_awesome</span>
+                            <span class="text-white text-sm font-medium">Verified Match</span>
+                          </div>
+                        </div>
+                        <p class="text-[#9dabb9] text-xs leading-relaxed">
+                          Strong glare on glasses. Jawline matches. Engagement metrics indicate active participation in
+                          class environment.
+                        </p>
+                      </div>
+                    </td>
+                    <td class="py-4 px-6 align-top text-right">
+                      <div class="flex justify-end gap-2">
+                        <button
+                          class="p-2 rounded-lg text-red-400 hover:bg-red-400/10 hover:text-red-300 transition-colors border border-transparent hover:border-red-400/20"
+                          title="Reject">
+                          <span class="material-symbols-outlined text-[20px]">close</span>
+                        </button>
+                        <button
+                          class="flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg bg-primary text-white text-xs font-semibold hover:bg-primary/90 transition-colors shadow-sm shadow-blue-500/20">
+                          <span class="material-symbols-outlined text-[16px]">check</span>
+                          Confirm
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr class="group hover:bg-[#22282f] transition-colors">
+                    <td class="py-4 px-6 align-top">
+                      <div class="flex flex-col">
+                        <span class="text-white font-medium text-sm">Vikram Singh</span>
+                        <span class="text-[#9dabb9] text-xs">Class 11-A • ID: #9112</span>
+                        <div class="mt-2 flex items-center gap-1.5 text-xs text-[#637587]">
+                          <span class="material-symbols-outlined text-[14px]">schedule</span>
+                          09:05 AM Today
+                        </div>
+                      </div>
+                    </td>
+                    <td class="py-4 px-6 align-top">
+                      <div class="flex items-center justify-center gap-2">
+                        <div class="h-12 w-12 rounded-lg bg-cover bg-center ring-1 ring-[#293038]"
+                          data-alt="Captured Face"
+                          style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuCCH6OG8EOgNzOkQEbmcxOJl1iI_bYr_-mBezHE0wCG1RG73gwNoGF3rgdf8cBXdvDnEvlc6TFJ-ko2c0G5btr1_y4fdjFsshnlugiZHtPGFtwedwsJm1odlBaIDabHiUzel93BajRN-n8PSFIng-OX4-VEtqib-H-1HsP8sOE90A1SodtcjW9eJavjOhftwFKUmA9wRSvOQpD7cv9UkcJkKIbjxEGo5H5yDaSU1SxUJ8W-0o-vFvmF87GZnXdmVYEr4ARMKNTA4cuG");'>
+                        </div>
+                        <span class="material-symbols-outlined text-[#637587] text-[16px]">arrow_forward</span>
+                        <div class="h-12 w-12 rounded-lg bg-cover bg-center ring-1 ring-primary/50"
+                          data-alt="Registered Profile"
+                          style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuCWUz4GEdvULAhO9HPutiHxord6iOGNZ01tGYvNP9K-IR-fefd28F3x_6qe0IwN6p8q6AAc2hJULSTUgK6BzXOVMze_Ds98SsU1WPU2E8tgBaZoEggqQdQxA2si6IAt_0UOEFkBU_Fl0HJ7aaQiXkRGSG0hua_-ZhmXHLb6a26cWTU_epTGkI46YoXfIQMqhjswo_Gjg9a2QSWcZ9VvKdWeD5qyP3CDPro4w5YuEPQZLHSp2-ahkgJFDQ53Vjwv2mE1EOYQ7V60fIo6");'>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="py-4 px-6 align-top">
+                      <div class="flex items-center gap-2">
+                        <div class="h-2 w-full bg-[#111418] rounded-full overflow-hidden flex-1 max-w-[80px]">
+                          <div class="h-full bg-emerald-500 w-[88%]"></div>
+                        </div>
+                        <span class="text-emerald-500 text-xs font-bold">88%</span>
+                      </div>
+                      <span class="text-[#637587] text-[10px] mt-1 block">Medium</span>
+                    </td>
+                    <td class="py-4 px-6 align-top">
+                      <div class="flex flex-col gap-2">
+                        <div class="flex items-center gap-3">
+                          <div
+                            class="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-slate-400/10 border border-slate-400/20">
+                            <span class="material-symbols-outlined text-slate-400 text-[14px]">sentiment_neutral</span>
+                            <span class="text-slate-400 text-xs font-medium">Distracted</span>
+                          </div>
+                          <div class="flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-primary text-[16px]">auto_awesome</span>
+                            <span class="text-white text-sm font-medium">Verified Match</span>
+                          </div>
+                        </div>
+                        <p class="text-[#9dabb9] text-xs leading-relaxed">
+                          Angle deviation detected (side profile). Key landmarks aligned. Gaze vector suggests
+                          distraction towards window.
+                        </p>
+                      </div>
+                    </td>
+                    <td class="py-4 px-6 align-top text-right">
+                      <div class="flex justify-end gap-2">
+                        <button
+                          class="p-2 rounded-lg text-emerald-400 bg-emerald-400/10 border border-emerald-400/20 cursor-default"
+                          title="Verified">
+                          <span class="material-symbols-outlined text-[20px]">verified</span>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="border-t border-[#293038] bg-[#111418] p-4 flex items-center justify-between">
+              <p class="text-xs text-[#9dabb9]">Showing <span class="text-white font-medium">1-4</span> of <span
+                  class="text-white font-medium">8</span> pending items</p>
+              <div class="flex gap-2">
+                <button
+                  class="px-3 py-1.5 rounded-lg border border-[#293038] text-[#9dabb9] text-xs hover:bg-[#1c2127] hover:text-white disabled:opacity-50">Previous</button>
+                <button
+                  class="px-3 py-1.5 rounded-lg border border-[#293038] text-[#9dabb9] text-xs hover:bg-[#1c2127] hover:text-white">Next</button>
+              </div>
+            </div>
+          </div>
+          <div class="flex justify-center mt-4">
+            <p class="text-[#4b5563] text-xs flex items-center gap-1">
+              <span class="material-symbols-outlined text-[14px]">lock</span>
+              Authenticated by Google Gemini Pro Vision • Data Encrypted AES-256
+            </p>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+
+</html>

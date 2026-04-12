@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+opencv-python
+face_recognition
+dlib
+scipy
+google-generativeai
+python-multipart
+python-dotenv

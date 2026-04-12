@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Class Management — Smart AI Attendance</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <script>tailwind.config = { darkMode: "class", theme: { extend: { colors: { "primary": "#137fec", "background-dark": "#101922", "surface-dark": "#18212f", "border-dark": "#2d3748" }, fontFamily: { "display": ["Inter", "sans-serif"] } } } }</script>
+    <style>
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            z-index: 50;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            height: 6px;
+            width: 6px
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #1c2127
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px
+        }
+    </style>
+</head>
+
+<body class="bg-background-dark font-display text-slate-100 min-h-screen">
+    <div class="flex h-screen overflow-hidden">
+
+        <!-- Sidebar -->
+        <aside class="w-64 flex flex-col h-full bg-surface-dark border-r border-border-dark flex-shrink-0">
+            <div class="p-6 flex items-center gap-3 border-b border-border-dark">
+                <div class="bg-primary/20 p-2 rounded-xl"><span
+                        class="material-symbols-outlined text-primary">face</span></div>
+                <div>
+                    <h1 class="text-white text-base font-bold">SmartAttend AI</h1>
+                    <p class="text-slate-400 text-xs">Admin Console</p>
+                </div>
+            </div>
+            <nav class="flex-1 px-4 py-4 space-y-1 overflow-y-auto">
+                <a href="code copy 4.html"
+                    class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"><span
+                        class="material-symbols-outlined">dashboard</span><span
+                        class="text-sm font-medium">Dashboard</span></a>
+                <a href="code copy 4.html"
+                    class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"><span
+                        class="material-symbols-outlined">group</span><span
+                        class="text-sm font-medium">Faculty</span></a>
+                <a href="code copy 5.html"
+                    class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"><span
+                        class="material-symbols-outlined">groups</span><span
+                        class="text-sm font-medium">Students</span></a>
+                <a href="classes.html"
+                    class="flex items-center gap-3 px-3 py-3 rounded-xl bg-primary/20 text-primary"><span
+                        class="material-symbols-outlined">class</span><span
+                        class="text-sm font-medium">Classes</span></a>
+                <a href="code copy 2.html"
+                    class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"><span
+                        class="material-symbols-outlined">videocam</span><span class="text-sm font-medium">Live
+                        Session</span></a>
+                <div class="pt-2 mt-2 border-t border-border-dark">
+                    <p class="px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Reports</p>
+                    <a href="code copy.html"
+                        class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"><span
+                            class="material-symbols-outlined">calendar_view_day</span><span
+                            class="text-sm font-medium">Whole-Day</span></a>
+                    <a href="period-report.html"
+                        class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"><span
+                            class="material-symbols-outlined">schedule</span><span
+                            class="text-sm font-medium">Period-Wise</span></a>
+                    <a href="monthly-report.html"
+                        class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"><span
+                            class="material-symbols-outlined">calendar_month</span><span
+                            class="text-sm font-medium">Monthly</span></a>
+                </div>
+                <div class="pt-2 mt-2 border-t border-border-dark">
+                    <p class="px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">AI Systems</p>
+                    <a href="code.html"
+                        class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"><span
+                            class="material-symbols-outlined">memory</span><span class="text-sm font-medium">AI
+                            Validation</span></a>
+                </div>
+            </nav>
+            <div class="p-4 border-t border-border-dark">
+                <a href="index.html"
+                    class="flex items-center gap-3 px-3 py-2 rounded-xl text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition-colors"><span
+                        class="material-symbols-outlined">logout</span><span
+                        class="text-sm font-medium">Logout</span></a>
+            </div>
+        </aside>
+
+        <!-- Main -->
+        <main class="flex-1 overflow-y-auto custom-scrollbar bg-background-dark">
+            <div class="p-8 max-w-7xl mx-auto">
+
+                <!-- Header -->
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+                    <div>
+                        <div class="flex items-center gap-2 text-sm text-slate-400 mb-2">
+                            <a href="code copy 4.html" class="hover:text-primary">Dashboard</a><span>/</span><span
+                                class="text-white">Classes</span>
+                        </div>
+                        <h1 class="text-3xl font-black text-white">Class Management</h1>
+                        <p class="text-slate-400 mt-1">Manage classes, assign faculty, and monitor per-class analytics
+                        </p>
+                    </div>
+                    <button onclick="document.getElementById('modal').classList.add('active')"
+                        class="flex items-center gap-2 px-5 py-3 bg-primary hover:bg-primary/90 text-white font-bold rounded-xl transition-all shadow-lg shadow-primary/20">
+                        <span class="material-symbols-outlined">add</span> New Class
+                    </button>
+                </div>
+
+                <!-- KPI Cards -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                    <div class="bg-surface-dark border border-border-dark rounded-2xl p-5 shadow-sm text-center">
+                        <p class="text-3xl font-black text-white">12</p>
+                        <p class="text-slate-400 text-sm mt-1">Total Classes</p>
+                    </div>
+                    <div class="bg-surface-dark border border-border-dark rounded-2xl p-5 shadow-sm text-center">
+                        <p class="text-3xl font-black text-white">1,240</p>
+                        <p class="text-slate-400 text-sm mt-1">Total Students</p>
+                    </div>
+                    <div class="bg-surface-dark border border-border-dark rounded-2xl p-5 shadow-sm text-center">
+                        <p class="text-3xl font-black text-emerald-400">92%</p>
+                        <p class="text-slate-400 text-sm mt-1">Avg. Attendance</p>
+                    </div>
+                    <div class="bg-surface-dark border border-border-dark rounded-2xl p-5 shadow-sm text-center">
+                        <p class="text-3xl font-black text-primary">4</p>
+                        <p class="text-slate-400 text-sm mt-1">Departments</p>
+                    </div>
+                </div>
+
+                <!-- Search & Filter -->
+                <div class="flex flex-wrap gap-3 mb-6">
+                    <div class="relative flex-1 min-w-[200px]">
+                        <span
+                            class="material-symbols-outlined absolute left-3 top-2.5 text-slate-500 text-[18px]">search</span>
+                        <input type="text" placeholder="Search classes..."
+                            class="w-full pl-10 pr-4 py-2.5 bg-surface-dark border border-border-dark rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 placeholder-slate-500" />
+                    </div>
+                    <select
+                        class="px-4 py-2.5 bg-surface-dark border border-border-dark rounded-xl text-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 appearance-none">
+                        <option>All Departments</option>
+                        <option>Computer Science</option>
+                        <option>Electronics</option>
+                    </select>
+                    <select
+                        class="px-4 py-2.5 bg-surface-dark border border-border-dark rounded-xl text-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 appearance-none">
+                        <option>All Semesters</option>
+                        <option>Sem 1</option>
+                        <option>Sem 3</option>
+                        <option>Sem 5</option>
+                    </select>
+                </div>
+
+                <!-- Classes Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+
+                    <!-- Class Card 1 -->
+                    <div
+                        class="bg-surface-dark border border-border-dark rounded-2xl p-5 hover:shadow-lg hover:border-primary/30 transition-all group">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-12 h-12 rounded-xl bg-primary/20 flex items-center justify-center">
+                                <span class="material-symbols-outlined text-primary text-2xl">class</span>
+                            </div>
+                            <span
+                                class="px-2 py-0.5 text-xs font-semibold bg-emerald-500/10 text-emerald-400 rounded-full border border-emerald-500/20">Active</span>
+                        </div>
+                        <h3 class="font-bold text-white text-lg mb-1">CS-Batch-2024-A</h3>
+                        <p class="text-slate-400 text-sm mb-4">Computer Science · Semester 5</p>
+                        <div class="grid grid-cols-3 gap-2 mb-4 text-center">
+                            <div>
+                                <p class="text-lg font-black text-white">42</p>
+                                <p class="text-xs text-slate-500">Students</p>
+                            </div>
+                            <div>
+                                <p class="text-lg font-black text-emerald-400">93%</p>
+                                <p class="text-xs text-slate-500">Att. Avg</p>
+                            </div>
+                            <div>
+                                <p class="text-lg font-black text-primary">95%</p>
+                                <p class="text-xs text-slate-500">Conf.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 mb-4 pb-4 border-b border-border-dark">
+                            <div class="w-7 h-7 rounded-full bg-violet-500/20 flex items-center justify-center">
+                                <span class="material-symbols-outlined text-violet-400 text-sm">person</span>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-400">Assigned Faculty</p>
+                                <p class="text-xs font-semibold text-white">Prof. Rajan Kumar</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="window.location.href='code copy.html'"
+                                class="flex-1 py-2 text-xs font-semibold bg-primary/10 text-primary rounded-lg hover:bg-primary/20 transition-colors">View
+                                Report</button>
+                            <button onclick="window.location.href='code copy 2.html'"
+                                class="flex-1 py-2 text-xs font-semibold bg-emerald-500/10 text-emerald-400 rounded-lg hover:bg-emerald-500/20 transition-colors">Take
+                                Att.</button>
+                            <button
+                                class="py-2 px-3 text-xs font-semibold bg-slate-800 text-slate-400 rounded-lg hover:bg-slate-700 transition-colors">
+                                <span class="material-symbols-outlined text-sm">edit</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Class Card 2 -->
+                    <div
+                        class="bg-surface-dark border border-border-dark rounded-2xl p-5 hover:shadow-lg hover:border-primary/30 transition-all group">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-12 h-12 rounded-xl bg-violet-500/20 flex items-center justify-center">
+                                <span class="material-symbols-outlined text-violet-400 text-2xl">class</span>
+                            </div>
+                            <span
+                                class="px-2 py-0.5 text-xs font-semibold bg-emerald-500/10 text-emerald-400 rounded-full border border-emerald-500/20">Active</span>
+                        </div>
+                        <h3 class="font-bold text-white text-lg mb-1">CS-Batch-2024-B</h3>
+                        <p class="text-slate-400 text-sm mb-4">Computer Science · Semester 5</p>
+                        <div class="grid grid-cols-3 gap-2 mb-4 text-center">
+                            <div>
+                                <p class="text-lg font-black text-white">38</p>
+                                <p class="text-xs text-slate-500">Students</p>
+                            </div>
+                            <div>
+                                <p class="text-lg font-black text-amber-400">81%</p>
+                                <p class="text-xs text-slate-500">Att. Avg</p>
+                            </div>
+                            <div>
+                                <p class="text-lg font-black text-primary">88%</p>
+                                <p class="text-xs text-slate-500">Conf.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 mb-4 pb-4 border-b border-border-dark">
+                            <div class="w-7 h-7 rounded-full bg-violet-500/20 flex items-center justify-center">
+                                <span class="material-symbols-outlined text-violet-400 text-sm">person</span>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-400">Assigned Faculty</p>
+                                <p class="text-xs font-semibold text-white">Prof. Rajan Kumar</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="window.location.href='code copy.html'"
+                                class="flex-1 py-2 text-xs font-semibold bg-primary/10 text-primary rounded-lg hover:bg-primary/20 transition-colors">View
+                                Report</button>
+                            <button onclick="window.location.href='code copy 2.html'"
+                                class="flex-1 py-2 text-xs font-semibold bg-emerald-500/10 text-emerald-400 rounded-lg hover:bg-emerald-500/20 transition-colors">Take
+                                Att.</button>
+                            <button
+                                class="py-2 px-3 text-xs font-semibold bg-slate-800 text-slate-400 rounded-lg hover:bg-slate-700 transition-colors">
+                                <span class="material-symbols-outlined text-sm">edit</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Class Card 3 -->
+                    <div
+                        class="bg-surface-dark border border-border-dark rounded-2xl p-5 hover:shadow-lg hover:border-primary/30 transition-all group">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-12 h-12 rounded-xl bg-teal-500/20 flex items-center justify-center">
+                                <span class="material-symbols-outlined text-teal-400 text-2xl">class</span>
+                            </div>
+                            <span
+                                class="px-2 py-0.5 text-xs font-semibold bg-emerald-500/10 text-emerald-400 rounded-full border border-emerald-500/20">Active</span>
+                        </div>
+                        <h3 class="font-bold text-white text-lg mb-1">BSE-2024</h3>
+                        <p class="text-slate-400 text-sm mb-4">Software Engineering · Semester 3</p>
+                        <div class="grid grid-cols-3 gap-2 mb-4 text-center">
+                            <div>
+                                <p class="text-lg font-black text-white">45</p>
+                                <p class="text-xs text-slate-500">Students</p>
+                            </div>
+                            <div>
+                                <p class="text-lg font-black text-emerald-400">91%</p>
+                                <p class="text-xs text-slate-500">Att. Avg</p>
+                            </div>
+                            <div>
+                                <p class="text-lg font-black text-primary">93%</p>
+                                <p class="text-xs text-slate-500">Conf.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 mb-4 pb-4 border-b border-border-dark">
+                            <div class="w-7 h-7 rounded-full bg-violet-500/20 flex items-center justify-center">
+                                <span class="material-symbols-outlined text-violet-400 text-sm">person</span>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-400">Assigned Faculty</p>
+                                <p class="text-xs font-semibold text-white">Prof. Anita Menon</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="window.location.href='code copy.html'"
+                                class="flex-1 py-2 text-xs font-semibold bg-primary/10 text-primary rounded-lg hover:bg-primary/20 transition-colors">View
+                                Report</button>
+                            <button onclick="window.location.href='code copy 2.html'"
+                                class="flex-1 py-2 text-xs font-semibold bg-emerald-500/10 text-emerald-400 rounded-lg hover:bg-emerald-500/20 transition-colors">Take
+                                Att.</button>
+                            <button
+                                class="py-2 px-3 text-xs font-semibold bg-slate-800 text-slate-400 rounded-lg hover:bg-slate-700 transition-colors">
+                                <span class="material-symbols-outlined text-sm">edit</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Class Card 4 -->
+                    <div
+                        class="bg-surface-dark border border-border-dark rounded-2xl p-5 hover:shadow-lg hover:border-primary/30 transition-all">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-12 h-12 rounded-xl bg-amber-500/20 flex items-center justify-center">
+                                <span class="material-symbols-outlined text-amber-400 text-2xl">class</span>
+                            </div>
+                            <span
+                                class="px-2 py-0.5 text-xs font-semibold bg-emerald-500/10 text-emerald-400 rounded-full border border-emerald-500/20">Active</span>
+                        </div>
+                        <h3 class="font-bold text-white text-lg mb-1">ECE-Batch-2024</h3>
+                        <p class="text-slate-400 text-sm mb-4">Electronics · Semester 5</p>
+                        <div class="grid grid-cols-3 gap-2 mb-4 text-center">
+                            <div>
+                                <p class="text-lg font-black text-white">50</p>
+                                <p class="text-xs text-slate-500">Students</p>
+                            </div>
+                            <div>
+                                <p class="text-lg font-black text-emerald-400">88%</p>
+                                <p class="text-xs text-slate-500">Att. Avg</p>
+                            </div>
+                            <div>
+                                <p class="text-lg font-black text-primary">91%</p>
+                                <p class="text-xs text-slate-500">Conf.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 mb-4 pb-4 border-b border-border-dark">
+                            <div class="w-7 h-7 rounded-full bg-violet-500/20 flex items-center justify-center">
+                                <span class="material-symbols-outlined text-violet-400 text-sm">person</span>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-400">Assigned Faculty</p>
+                                <p class="text-xs font-semibold text-white">Prof. Vikram Nair</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="window.location.href='code copy.html'"
+                                class="flex-1 py-2 text-xs font-semibold bg-primary/10 text-primary rounded-lg hover:bg-primary/20 transition-colors">View
+                                Report</button>
+                            <button onclick="window.location.href='code copy 2.html'"
+                                class="flex-1 py-2 text-xs font-semibold bg-emerald-500/10 text-emerald-400 rounded-lg hover:bg-emerald-500/20 transition-colors">Take
+                                Att.</button>
+                            <button
+                                class="py-2 px-3 text-xs font-semibold bg-slate-800 text-slate-400 rounded-lg hover:bg-slate-700 transition-colors">
+                                <span class="material-symbols-outlined text-sm">edit</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Add New Class Card -->
+                    <div onclick="document.getElementById('modal').classList.add('active')"
+                        class="bg-surface-dark border-2 border-dashed border-slate-700 hover:border-primary/50 rounded-2xl p-5 flex flex-col items-center justify-center gap-3 cursor-pointer group transition-all min-h-[260px]">
+                        <div
+                            class="w-14 h-14 rounded-2xl bg-slate-800 group-hover:bg-primary/20 flex items-center justify-center transition-colors">
+                            <span
+                                class="material-symbols-outlined text-slate-500 group-hover:text-primary text-3xl transition-colors">add</span>
+                        </div>
+                        <p class="text-slate-500 group-hover:text-white font-semibold transition-colors">Add New Class
+                        </p>
+                        <p class="text-xs text-slate-600 group-hover:text-slate-400 transition-colors">Click to create a
+                            class</p>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Class Modal -->
+    <div id="modal" class="modal-overlay" onclick="if(event.target===this)this.classList.remove('active')">
+        <div class="bg-surface-dark border border-border-dark rounded-2xl w-full max-w-md p-8 mx-4">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-xl font-black text-white">Create New Class</h2>
+                <button onclick="document.getElementById('modal').classList.remove('active')"
+                    class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-1.5">Class Name</label>
+                    <input type="text" placeholder="e.g. CS-Batch-2025-A"
+                        class="w-full px-4 py-2.5 bg-[#1c2127] border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-primary/50 text-sm" />
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-1.5">Department</label>
+                        <select
+                            class="w-full px-4 py-2.5 bg-[#1c2127] border border-slate-700 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 appearance-none">
+                            <option>Computer Science</option>
+                            <option>Electronics</option>
+                            <option>Mechanical</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-1.5">Semester</label>
+                        <select
+                            class="w-full px-4 py-2.5 bg-[#1c2127] border border-slate-700 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 appearance-none">
+                            <option>Semester 1</option>
+                            <option>Semester 3</option>
+                            <option>Semester 5</option>
+                            <option>Semester 7</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-1.5">Assign Faculty</label>
+                    <select
+                        class="w-full px-4 py-2.5 bg-[#1c2127] border border-slate-700 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 appearance-none">
+                        <option>Prof. Rajan Kumar</option>
+                        <option>Prof. Anita Menon</option>
+                        <option>Prof. Vikram Nair</option>
+                    </select>
+                </div>
+                <div class="flex gap-3 pt-2">
+                    <button onclick="document.getElementById('modal').classList.remove('active')"
+                        class="flex-1 py-3 border border-border-dark text-slate-400 rounded-xl text-sm font-semibold hover:bg-slate-800 transition-colors">Cancel</button>
+                    <button
+                        class="flex-1 py-3 bg-primary hover:bg-primary/90 text-white rounded-xl text-sm font-bold transition-all shadow-lg shadow-primary/20">Create
+                        Class</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Smart AI Attendance — Register</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: { extend: { colors: { "primary": "#137fec", "background-dark": "#0d1117" }, fontFamily: { "display": ["Inter", "sans-serif"] } } }
+        }
+    </script>
+    <style>
+        .tab-active {
+            background: #137fec;
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(19, 127, 236, 0.3);
+        }
+
+        .tab-inactive {
+            background: transparent;
+            color: #94a3b8;
+        }
+
+        .upload-zone:hover {
+            border-color: #137fec;
+            background: rgba(19, 127, 236, 0.05);
+        }
+    </style>
+</head>
+
+<body class="bg-[#0d1117] font-display text-slate-100 min-h-screen antialiased">
+
+    <!-- Mesh background -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none">
+        <div class="absolute w-96 h-96 bg-primary/8 rounded-full blur-3xl top-0 right-0 animate-pulse"></div>
+        <div class="absolute w-80 h-80 bg-emerald-500/5 rounded-full blur-3xl bottom-0 left-0 animate-pulse"
+            style="animation-delay:1.5s"></div>
+    </div>
+
+    <nav class="relative z-10 border-b border-slate-800 bg-[#0d1117]/90 backdrop-blur-xl">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="index.html" class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-primary/20 border border-primary/30 flex items-center justify-center">
+                    <span class="material-symbols-outlined text-primary text-[18px]">face</span>
+                </div>
+                <span class="font-black text-lg text-white">SmartAI Attendance</span>
+            </a>
+            <a href="code copy 3.html"
+                class="text-sm text-slate-400 hover:text-white transition-colors flex items-center gap-1">
+                <span class="material-symbols-outlined text-sm">login</span> Already have an account? Sign In
+            </a>
+        </div>
+    </nav>
+
+    <main class="relative z-10 min-h-[calc(100vh-64px)] flex items-center justify-center p-6">
+        <div class="w-full max-w-2xl">
+
+            <!-- Header -->
+            <div class="text-center mb-8">
+                <h1 class="text-3xl font-black text-white mb-2">Create Your Account</h1>
+                <p class="text-slate-400">Join the Smart AI Attendance ecosystem</p>
+            </div>
+
+            <!-- Role Tabs -->
+            <div class="flex bg-slate-900 border border-slate-800 rounded-2xl p-1.5 mb-8">
+                <button onclick="switchTab('principal')" id="tab-principal"
+                    class="tab-active flex-1 py-3 rounded-xl font-bold text-sm transition-all duration-300 flex items-center justify-center gap-2">
+                    <span class="material-symbols-outlined text-lg">admin_panel_settings</span> Principal Registration
+                </button>
+                <button onclick="switchTab('faculty')" id="tab-faculty"
+                    class="tab-inactive flex-1 py-3 rounded-xl font-bold text-sm transition-all duration-300 flex items-center justify-center gap-2">
+                    <span class="material-symbols-outlined text-lg">school</span> Faculty Registration
+                </button>
+            </div>
+
+            <!-- Form Card -->
+            <div class="bg-[#111418] border border-slate-800 rounded-2xl overflow-hidden">
+                <div class="h-1 bg-gradient-to-r from-primary via-violet-500 to-primary"></div>
+                <div class="p-8">
+
+                    <!-- PRINCIPAL FORM -->
+                    <div id="form-principal">
+                        <div class="flex items-center gap-3 mb-6 pb-4 border-b border-slate-800">
+                            <div
+                                class="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center text-primary">
+                                <span class="material-symbols-outlined">admin_panel_settings</span>
+                            </div>
+                            <div>
+                                <h2 class="font-bold text-white">Principal Registration</h2>
+                                <p class="text-xs text-slate-400">Creates a new institute record. Full system access.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="space-y-5">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-300 mb-1.5">Full Name</label>
+                                    <div class="relative">
+                                        <span
+                                            class="material-symbols-outlined absolute left-3 top-3 text-slate-500 text-[18px]">person</span>
+                                        <input type="text" placeholder="Dr. Sarah Anderson"
+                                            class="w-full pl-10 pr-4 py-2.5 bg-[#1c2127] border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all text-sm" />
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-300 mb-1.5">Email Address</label>
+                                    <div class="relative">
+                                        <span
+                                            class="material-symbols-outlined absolute left-3 top-3 text-slate-500 text-[18px]">mail</span>
+                                        <input type="email" placeholder="principal@institute.edu"
+                                            class="w-full pl-10 pr-4 py-2.5 bg-[#1c2127] border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all text-sm" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-300 mb-1.5">Institute Name</label>
+                                <div class="relative">
+                                    <span
+                                        class="material-symbols-outlined absolute left-3 top-3 text-slate-500 text-[18px]">business</span>
+                                    <input type="text" placeholder="National Institute of Technology"
+                                        class="w-full pl-10 pr-4 py-2.5 bg-[#1c2127] border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all text-sm" />
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-300 mb-1.5">Password</label>
+                                    <div class="relative">
+                                        <span
+                                            class="material-symbols-outlined absolute left-3 top-3 text-slate-500 text-[18px]">lock</span>
+                                        <input type="password" placeholder="••••••••"
+                                            class="w-full pl-10 pr-4 py-2.5 bg-[#1c2127] border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all text-sm" />
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-300 mb-1.5">Confirm
+                                        Password</label>
+                                    <div class="relative">
+                                        <span
+                                            class="material-symbols-outlined absolute left-3 top-3 text-slate-500 text-[18px]">lock_clock</span>
+                                        <input type="password" placeholder="••••••••"
+                                            class="w-full pl-10 pr-4 py-2.5 bg-[#1c2127] border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all text-sm" />
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Photo Upload -->
+                            <div>
+                                <label class="block text-sm font-medium text-slate-300 mb-1.5">Profile Photo</label>
+                                <div
+                                    class="upload-zone border-2 border-dashed border-slate-700 rounded-xl p-6 flex flex-col items-center gap-3 cursor-pointer transition-all">
+                                    <div class="w-12 h-12 rounded-full bg-[#1c2127] flex items-center justify-center">
+                                        <span class="material-symbols-outlined text-primary text-2xl">add_a_photo</span>
+                                    </div>
+                                    <div class="text-center">
+                                        <p class="text-sm font-medium text-slate-300">Click to upload or drag & drop</p>
+                                        <p class="text-xs text-slate-500 mt-1">JPG, PNG up to 5MB • Used for AI face
+                                            registration</p>
+                                    </div>
+                                    <span
+                                        class="px-3 py-1 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold rounded-full flex items-center gap-1">
+                                        <span class="material-symbols-outlined text-xs">face</span> AI Face Enrolled
+                                    </span>
+                                </div>
+                            </div>
+                            <!-- Security Notice -->
+                            <div class="p-3 bg-primary/5 border border-primary/20 rounded-xl flex items-start gap-2">
+                                <span class="material-symbols-outlined text-primary text-sm mt-0.5">info</span>
+                                <p class="text-xs text-slate-400">As Principal, you will have <strong
+                                        class="text-white">full access</strong> to manage faculty, view all attendance,
+                                    download reports, and control institute settings.</p>
+                            </div>
+                            <button onclick="window.location.href='code copy 4.html'"
+                                class="w-full py-3.5 bg-primary hover:bg-primary/90 text-white font-black rounded-xl transition-all shadow-lg shadow-primary/25 flex items-center justify-center gap-2">
+                                <span class="material-symbols-outlined">how_to_reg</span> Create Institute & Register
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- FACULTY FORM -->
+                    <div id="form-faculty" class="hidden">
+                        <div class="flex items-center gap-3 mb-6 pb-4 border-b border-slate-800">
+                            <div
+                                class="w-10 h-10 rounded-xl bg-violet-500/20 flex items-center justify-center text-violet-400">
+                                <span class="material-symbols-outlined">school</span>
+                            </div>
+                            <div>
+                                <h2 class="font-bold text-white">Faculty Registration</h2>
+                                <p class="text-xs text-slate-400">Links to existing institute. Access restricted to
+                                    assigned classes.</p>
+                            </div>
+                        </div>
+                        <div class="space-y-5">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-300 mb-1.5">Full Name</label>
+                                    <div class="relative">
+                                        <span
+                                            class="material-symbols-outlined absolute left-3 top-3 text-slate-500 text-[18px]">person</span>
+                                        <input type="text" placeholder="Prof. John Smith"
+                                            class="w-full pl-10 pr-4 py-2.5 bg-[#1c2127] border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition-all text-sm" />
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-300 mb-1.5">Email Address</label>
+                                    <div class="relative">
+                                        <span
+                                            class="material-symbols-outlined absolute left-3 top-3 text-slate-500 text-[18px]">mail</span>
+                                        <input type="email" placeholder="faculty@institute.edu"
+                                            class="w-full pl-10 pr-4 py-2.5 bg-[#1c2127] border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition-all text-sm" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-300 mb-1.5">Select Institute</label>
+                                <div class="relative">
+                                    <span
+                                        class="material-symbols-outlined absolute left-3 top-3 text-slate-500 text-[18px]">business</span>
+                                    <select
+                                        class="w-full pl-10 pr-10 py-2.5 bg-[#1c2127] border border-slate-700 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-violet-500/50 transition-all text-sm appearance-none">
+                                        <option>National Institute of Technology</option>
+                                        <option>City Engineering College</option>
+                                        <option>State University — CS Department</option>
+                                    </select>
+                                    <span
+                                        class="material-symbols-outlined absolute right-3 top-3 text-slate-500 text-[18px] pointer-events-none">expand_more</span>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-300 mb-1.5">Password</label>
+                                    <div class="relative">
+                                        <span
+                                            class="material-symbols-outlined absolute left-3 top-3 text-slate-500 text-[18px]">lock</span>
+                                        <input type="password" placeholder="••••••••"
+                                            class="w-full pl-10 pr-4 py-2.5 bg-[#1c2127] border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition-all text-sm" />
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-300 mb-1.5">Confirm
+                                        Password</label>
+                                    <div class="relative">
+                                        <span
+                                            class="material-symbols-outlined absolute left-3 top-3 text-slate-500 text-[18px]">lock_clock</span>
+                                        <input type="password" placeholder="••••••••"
+                                            class="w-full pl-10 pr-4 py-2.5 bg-[#1c2127] border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition-all text-sm" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-300 mb-1.5">Profile Photo</label>
+                                <div
+                                    class="upload-zone border-2 border-dashed border-slate-700 rounded-xl p-6 flex flex-col items-center gap-3 cursor-pointer transition-all">
+                                    <span class="material-symbols-outlined text-primary text-3xl">add_a_photo</span>
+                                    <p class="text-sm text-slate-400">Upload photo for face registration</p>
+                                </div>
+                            </div>
+                            <div
+                                class="p-3 bg-amber-500/5 border border-amber-500/20 rounded-xl flex items-start gap-2">
+                                <span class="material-symbols-outlined text-amber-400 text-sm mt-0.5">info</span>
+                                <p class="text-xs text-slate-400">Faculty accounts may require <strong
+                                        class="text-amber-400">Principal approval</strong> before activation. You will
+                                    receive an email confirmation once approved.</p>
+                            </div>
+                            <button onclick="window.location.href='faculty-dashboard.html'"
+                                class="w-full py-3.5 bg-violet-600 hover:bg-violet-600/90 text-white font-black rounded-xl transition-all shadow-lg shadow-violet-500/25 flex items-center justify-center gap-2">
+                                <span class="material-symbols-outlined">how_to_reg</span> Register as Faculty
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <p class="text-center text-slate-500 text-sm mt-6">
+                Already have an account? <a href="code copy 3.html"
+                    class="text-primary font-semibold hover:underline">Sign In</a>
+            </p>
+        </div>
+    </main>
+
+    <script>
+        function switchTab(role) {
+            const principalForm = document.getElementById('form-principal');
+            const facultyForm = document.getElementById('form-faculty');
+            const principalTab = document.getElementById('tab-principal');
+            const facultyTab = document.getElementById('tab-faculty');
+            if (role === 'principal') {
+                principalForm.classList.remove('hidden');
+                facultyForm.classList.add('hidden');
+                principalTab.className = 'tab-active flex-1 py-3 rounded-xl font-bold text-sm transition-all duration-300 flex items-center justify-center gap-2';
+                facultyTab.className = 'tab-inactive flex-1 py-3 rounded-xl font-bold text-sm transition-all duration-300 flex items-center justify-center gap-2';
+            } else {
+                facultyForm.classList.remove('hidden');
+                principalForm.classList.add('hidden');
+                facultyTab.className = 'tab-active flex-1 py-3 rounded-xl font-bold text-sm transition-all duration-300 flex items-center justify-center gap-2';
+                principalTab.className = 'tab-inactive flex-1 py-3 rounded-xl font-bold text-sm transition-all duration-300 flex items-center justify-center gap-2';
+            }
+        }
+    </script>
+</body>
+
+</html>
