@@ -1,9 +1,7 @@
-fastapi
-uvicorn
-opencv-python
-face_recognition
-dlib
-scipy
-google-generativeai
-python-multipart
-python-dotenv
+fastapi==0.104.1
+uvicorn==0.24.0
+opencv-python-headless==4.8.1.78
+numpy==1.26.2
+python-multipart==0.0.6
+python-dotenv==1.0.0
+# Removed face-recognition and dlib for Render compatibility

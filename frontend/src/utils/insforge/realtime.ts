@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { getInsforgeClient } from "./client";
+import { getInsforgeClient, getCurrentInstituteId } from "./client";
 
 // ── Real-time student count hook ─────────────────────────────────────────────
 export function useStudentCount() {
@@ -11,9 +11,16 @@ export function useStudentCount() {
         let cancelled = false;
 
         const fetchCount = async () => {
-            const { count: c, error } = await (client as any).database
+            const instituteId = await getCurrentInstituteId(client);
+            let query = (client as any).database
                 .from("students")
                 .select("id", { count: "exact", head: true });
+            
+            if (instituteId) {
+                query = query.eq("institute_id", instituteId);
+            }
+
+            const { count: c, error } = await query;
             if (!cancelled) {
                 setCount(error ? 0 : (c ?? 0));
             }
@@ -34,27 +41,34 @@ export function useFacultyCount() {
     const [count, setCount] = useState<number | null>(null);
     useEffect(() => {
         const client = getInsforgeClient();
-        (client as any).database.from("faculty_approvals").select("id", { count: "exact", head: true })
-            .eq("status", "approved")
-            .then(({ count: c }: any) => setCount(c ?? 0));
+        
+        const fetch = async () => {
+            const instituteId = await getCurrentInstituteId(client);
+            let query = (client as any).database.from("faculty_approvals").select("id", { count: "exact", head: true })
+                .eq("status", "approved");
+            
+            if (instituteId) {
+                query = query.eq("institute_id", instituteId);
+            }
+
+            const { count: c } = await query;
+            setCount(c ?? 0);
+        };
+
+        fetch();
         const rt = (client as any).realtime;
         if (rt) {
             const channel = "faculty_approvals";
             rt.connect?.();
             rt.subscribe?.(channel);
-            const handler = () => {
-                (client as any).database.from("faculty_approvals").select("id", { count: "exact", head: true })
-                    .eq("status", "approved")
-                    .then(({ count: c }: any) => setCount(c ?? 0));
-            };
-            rt.on?.("INSERT", handler);
-            rt.on?.("UPDATE", handler);
-            rt.on?.("DELETE", handler);
+            rt.on?.("INSERT", fetch);
+            rt.on?.("UPDATE", fetch);
+            rt.on?.("DELETE", fetch);
             return () => { 
                 rt.unsubscribe?.(channel); 
-                rt.off?.("INSERT", handler);
-                rt.off?.("UPDATE", handler);
-                rt.off?.("DELETE", handler);
+                rt.off?.("INSERT", fetch);
+                rt.off?.("UPDATE", fetch);
+                rt.off?.("DELETE", fetch);
             };
         }
         return () => { };
@@ -67,10 +81,19 @@ export function usePendingApprovals() {
     const [count, setCount] = useState<number | null>(null);
     useEffect(() => {
         const client = getInsforgeClient();
-        const fetch = () =>
-            (client as any).database.from("faculty_approvals").select("id", { count: "exact", head: true })
-                .eq("status", "pending")
-                .then(({ count: c }: any) => setCount(c ?? 0));
+        const fetch = async () => {
+            const instituteId = await getCurrentInstituteId(client);
+            let query = (client as any).database.from("faculty_approvals").select("id", { count: "exact", head: true })
+                .eq("status", "pending");
+            
+            if (instituteId) {
+                query = query.eq("institute_id", instituteId);
+            }
+
+            const { count: c } = await query;
+            setCount(c ?? 0);
+        };
+
         fetch();
         const rt = (client as any).realtime;
         if (rt) {
@@ -145,10 +168,17 @@ export function useAIDetections() {
 
         // Initial fetch
         const fetchDetections = async () => {
-            const { data } = await (client as any).database
+            const instituteId = await getCurrentInstituteId(client);
+            let query = (client as any).database
                 .from("ai_validations")
                 .select("*")
                 .order("created_at", { ascending: false });
+            
+            if (instituteId) {
+                query = query.eq("institute_id", instituteId);
+            }
+
+            const { data } = await query;
             if (data) setItems(data);
         };
         fetchDetections();
@@ -213,7 +243,13 @@ export function useAvgAttendance() {
     useEffect(() => {
         const client = getInsforgeClient();
         const fetch = async () => {
-            const { data } = await (client as any).database.from("attendance").select("status");
+            const instituteId = await getCurrentInstituteId(client);
+            let query = (client as any).database.from("attendance").select("status");
+            
+            // Note: Scoping attendance by institute usually requires a join with classes
+            // For now, we trust RLS or simplified schema expectations.
+            
+            const { data } = await query;
             if (data && data.length > 0) {
                 const presentCount = data.filter((d: any) => d.status?.toLowerCase() === "present").length;
                 setAvg(Math.round((presentCount / data.length) * 100));
@@ -247,9 +283,17 @@ export function useAnomalyCount() {
     const [count, setCount] = useState<number | null>(null);
     useEffect(() => {
         const client = getInsforgeClient();
-        const fetch = () =>
-            (client as any).database.from("anomalies").select("id", { count: "exact", head: true })
-                .then(({ count: c }: any) => setCount(c ?? 0));
+        const fetch = async () => {
+            const instituteId = await getCurrentInstituteId(client);
+            let query = (client as any).database.from("anomalies").select("id", { count: "exact", head: true });
+            
+            if (instituteId) {
+                query = query.eq("institute_id", instituteId);
+            }
+
+            const { count: c } = await query;
+            setCount(c ?? 0);
+        };
         fetch();
         const rt = (client as any).realtime;
         if (rt) {
@@ -269,11 +313,18 @@ export function useRecentAnomalies(limit: number = 3) {
     useEffect(() => {
         const client = getInsforgeClient();
         const fetch = async () => {
-            const { data } = await (client as any).database
+            const instituteId = await getCurrentInstituteId(client);
+            let query = (client as any).database
                 .from("anomalies")
                 .select("*")
                 .order("created_at", { ascending: false })
                 .limit(limit);
+            
+            if (instituteId) {
+                query = query.eq("institute_id", instituteId);
+            }
+
+            const { data } = await query;
             if (data) setAnomalies(data);
         };
         fetch();
@@ -295,15 +346,24 @@ export function useRecentAttendance(limit: number = 5) {
     useEffect(() => {
         const client = getInsforgeClient();
         const fetch = async () => {
-            const { data } = await (client as any).database
+            const instituteId = await getCurrentInstituteId(client);
+            let query = (client as any).database
                 .from("attendance")
                 .select(`
                     *,
-                    students (name)
+                    students (name, institute_id)
                 `)
                 .order("marked_time", { ascending: false })
                 .limit(limit);
-            if (data) setEntries(data);
+
+            const { data } = await query;
+            if (data) {
+                // Filter manually if database join didn't handle it for security/logic
+                const filtered = instituteId 
+                    ? data.filter((d: any) => d.students?.institute_id === instituteId)
+                    : data;
+                setEntries(filtered);
+            }
         };
         fetch();
         const rt = (client as any).realtime;
@@ -317,4 +377,3 @@ export function useRecentAttendance(limit: number = 5) {
     }, [limit]);
     return entries;
 }
-

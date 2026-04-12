@@ -48,7 +48,7 @@ function mapStudentRow(row: any): Student {
     };
 }
 
-async function getCurrentInstituteId(client: ReturnType<typeof createClient>): Promise<string | null> {
+export async function getCurrentInstituteId(client: ReturnType<typeof createClient>): Promise<string | null> {
     try {
         const { data } = await client.auth.getCurrentSession();
         const userId = (data?.session?.user as any)?.id;

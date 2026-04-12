@@ -23,6 +23,7 @@ interface KnownFacePayload {
   register_number: string;
   photo_url: string | null;
   class_id: string | null;
+  encoding: number[] | null;
 }
 
 function drawClassicOverlay(canvas: HTMLCanvasElement, video: HTMLVideoElement, detections: DetectionResult[]) {
@@ -172,11 +173,14 @@ export default function LiveSessionPage() {
 
                     rawResults.forEach((item: any) => {
                         const studentId = item?.student_id || item?.match?.student_id;
+                        const matchName = item?.name || item?.match?.name;
                         const confidence = item?.student_id
                             ? Number(item?.confidence ?? 0)
                             : Number(item?.match?.confidence ?? 0) / 100;
 
                         if (!studentId) return;
+
+                        console.log(`Matched Student: ${matchName} (ID: ${studentId}) with ${Math.round(confidence * 100)}% confidence`);
 
                         markAttendance({
                             student_id: studentId,
@@ -230,13 +234,14 @@ export default function LiveSessionPage() {
       const students = await fetchStudentsByClass(selectedClassId);
       setKnownFaces(
         students
-          .filter((student) => !!student.photo_url)
+          .filter((student) => !!student.face_encoding)
           .map((student) => ({
             student_id: student.id,
             name: student.name,
             register_number: student.register_number,
             photo_url: student.photo_url,
             class_id: student.class_id,
+            encoding: student.face_encoding,
           }))
       );
       await fetch(`${AI_START_SESSION_ENDPOINT}?class_id=${selectedClassId}`, {

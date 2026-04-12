@@ -22,6 +22,7 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 app = FastAPI(title="SmartAttend AI Backend")
+start_time = time.time()
 
 app.add_middleware(
     CORSMiddleware,
@@ -473,8 +474,14 @@ def health_check():
     return {
         "status": "ok",
         "service": "SmartAttend AI Backend",
-        "yolo": YOLO_AVAILABLE
+        "yolo": YOLO_AVAILABLE,
+        "insightface": "core.vision" in globals() or "insightface" in str(locals()),
+        "uptime": time.time() - start_time
     }
+
+@app.get("/ping")
+def ping():
+    return {"status": "pong", "timestamp": datetime.now().isoformat()}
 
 
 @app.get("/detection_state")
@@ -623,6 +630,14 @@ async def recognize_frame(
     frame: UploadFile = File(...),
     class_id: str = FastForm(default="DEFAULT")
 ):
+    return await process_frame_upload(frame, class_id)
+
+@app.post("/recognize-face")
+async def recognize_face_v2(
+    frame: UploadFile = File(...),
+    class_id: str = FastForm(default="DEFAULT")
+):
+    """Alias for /api/recognize as requested by some frontend versions."""
     return await process_frame_upload(frame, class_id)
 
 
