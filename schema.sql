@@ -41,9 +41,26 @@ create table public.students (
   register_number text not null,
   class_id uuid references public.classes(id) not null,
   institute_id uuid references public.institutes(id) not null,
-  face_encoding jsonb, -- Stores the 128D array from Python
+  photo_url text, -- Public URL of the student photo in storage
+  face_encoding jsonb, -- Stores the 512D ArcFace embedding array from Python
+  encoding_status text not null default 'pending' check (encoding_status in ('pending', 'done', 'failed')),
   created_at timestamp with time zone default timezone('utc'::text, now()) not null,
   unique (register_number, institute_id)
+);
+
+-- 4b. Recognition Failure Logs
+create table public.recognition_logs (
+  id uuid default uuid_generate_v4() primary key,
+  class_id uuid references public.classes(id),
+  session_date date not null default timezone('utc'::text, now())::date,
+  detected_faces int not null default 0,
+  matched_faces int not null default 0,
+  unmatched_faces int not null default 0,
+  avg_confidence float,
+  low_light boolean default false,
+  blur_detected boolean default false,
+  details jsonb,
+  created_at timestamp with time zone default timezone('utc'::text, now()) not null
 );
 
 -- 5. Attendance Table
@@ -75,6 +92,7 @@ alter table public.users enable row level security;
 alter table public.classes enable row level security;
 alter table public.students enable row level security;
 alter table public.attendance enable row level security;
+alter table public.recognition_logs enable row level security;
 
 -- Setup Storage Bucket for Profile Photos & Student Photos
 insert into storage.buckets (id, name, public) values ('photos', 'photos', true);

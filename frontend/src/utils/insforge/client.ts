@@ -37,6 +37,17 @@ function mapStudentRow(row: any): Student {
         }
     }
 
+    // Derive encoding_status from DB field or infer from face_encoding
+    let encodingStatus: 'pending' | 'done' | 'failed' = row.encoding_status ?? 'pending';
+    if (!row.encoding_status) {
+        if (Array.isArray(faceEncoding) && faceEncoding.length > 0) {
+            encodingStatus = 'done';
+        } else if (faceEncoding === null && row.photo_url) {
+            // Has photo but no encoding - likely failed or pending
+            encodingStatus = 'pending';
+        }
+    }
+
     return {
         id: row.id,
         name: row.name,
@@ -44,6 +55,7 @@ function mapStudentRow(row: any): Student {
         class_id: row.class_id ?? null,
         photo_url: row.photo_url ?? null,
         face_encoding: Array.isArray(faceEncoding) ? faceEncoding : null,
+        encoding_status: encodingStatus,
         enrolled_at: row.created_at ?? row.enrolled_at ?? new Date().toISOString(),
     };
 }
@@ -101,6 +113,7 @@ export interface Student {
     class_id: string | null;
     photo_url: string | null;
     face_encoding: number[] | null;
+    encoding_status: 'pending' | 'done' | 'failed';
     enrolled_at: string;
 }
 
@@ -141,7 +154,11 @@ export async function enrollStudent(params: {
 }): Promise<Student> {
     const client = getInsforgeClient();
     const instituteId = await getCurrentInstituteId(client);
-    const payload: Record<string, unknown> = { ...params };
+    const hasEncoding = Array.isArray(params.face_encoding) && params.face_encoding.length > 0;
+    const payload: Record<string, unknown> = {
+        ...params,
+        encoding_status: hasEncoding ? 'done' : 'pending',
+    };
     if (instituteId) {
         payload.institute_id = instituteId;
     }
@@ -157,9 +174,23 @@ export async function enrollStudent(params: {
 
 export async function updateStudentEncoding(studentId: string, face_encoding: number[]): Promise<void> {
     const client = getInsforgeClient();
+    const hasEncoding = Array.isArray(face_encoding) && face_encoding.length > 0;
     const { error } = await (client as any).database
         .from('students')
-        .update({ face_encoding })
+        .update({
+            face_encoding,
+            encoding_status: hasEncoding ? 'done' : 'failed',
+        })
+        .eq('id', studentId);
+    if (error) throw error;
+}
+
+/** Mark a student's encoding as failed in the database */
+export async function markEncodingFailed(studentId: string): Promise<void> {
+    const client = getInsforgeClient();
+    const { error } = await (client as any).database
+        .from('students')
+        .update({ encoding_status: 'failed' })
         .eq('id', studentId);
     if (error) throw error;
 }

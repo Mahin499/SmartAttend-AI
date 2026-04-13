@@ -4,6 +4,8 @@ import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import { Download, Search, ChevronLeft, ChevronRight, FileSpreadsheet, X, Clock, TrendingUp } from "lucide-react";
 import { getInsforgeClient } from "@/utils/insforge/client";
+import { AI_REPORT_ENDPOINT } from "@/utils/ai/service";
+import { exportMonthlyXlsx, type AttendanceRow, type MonthlyStudentRow } from "@/utils/export-xlsx";
 
 const CLASSES = ["All Classes", "CS-Batch-A", "CS-Batch-B", "CS-Batch-C"];
 const MONTHS = [
@@ -102,10 +104,48 @@ export default function MonthlyReportPage() {
                         <p className="text-slate-500 dark:text-slate-400 mt-1">Aggregated monthly attendance records by student</p>
                     </div>
                     <div className="flex gap-3">
-                        <button onClick={() => showToast("📥 Exporting PDF... (demo mode)")} className="flex items-center gap-2 px-4 py-2 border border-border-light dark:border-slate-700 rounded-lg text-slate-700 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-sm font-medium shadow-sm">
+                        <button onClick={() => showToast("PDF Export coming soon...")} className="flex items-center gap-2 px-4 py-2 border border-border-light dark:border-slate-700 rounded-lg text-slate-700 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-sm font-medium shadow-sm">
                             <Download size={16} /> Export PDF
                         </button>
-                        <button onClick={() => showToast("📊 Exporting Excel... (demo mode)")} className="flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition-colors text-sm font-medium shadow-sm">
+                        <button onClick={async () => {
+                            try {
+                                const monthIndex = MONTHS.indexOf(month) + 1;
+                                const res = await fetch(`${AI_REPORT_ENDPOINT}?month=${monthIndex}&year=${year}`);
+                                const result = await res.json();
+                                const rawData = result.data;
+                                if (!rawData || rawData.length === 0) {
+                                    showToast("No data available to export for this month.");
+                                    return;
+                                }
+                                // Build summary from allData (already aggregated)
+                                const summaryRows: MonthlyStudentRow[] = allData.map((s: any) => ({
+                                    name: s.name,
+                                    register_number: s.reg,
+                                    class_name: s.class,
+                                    present: s.present,
+                                    absent: s.absent,
+                                    late: s.late,
+                                    total: s.total,
+                                    percentage: s.pct,
+                                }));
+                                // Build daily breakdown
+                                const dailyRows: AttendanceRow[] = rawData.map((r: any) => ({
+                                    name: r.name,
+                                    register_number: r.register_number,
+                                    class_name: r.class_name || "N/A",
+                                    department: r.department || "N/A",
+                                    date: r.date,
+                                    period: r.period || "LIVE_SESSION",
+                                    marked_time: r.marked_time,
+                                    status: r.status,
+                                    confidence: r.confidence,
+                                }));
+                                exportMonthlyXlsx(summaryRows, dailyRows, month, year);
+                                showToast(`Exported monthly report to Excel (.xlsx)`);
+                            } catch {
+                                showToast("Export failed. AI service unreachable.");
+                            }
+                        }} className="flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition-colors text-sm font-medium shadow-sm">
                             <FileSpreadsheet size={16} /> Export Excel
                         </button>
                     </div>

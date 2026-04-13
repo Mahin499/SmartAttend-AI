@@ -3,9 +3,9 @@ import logging
 import requests
 import json
 import time
-from datetime import date
+from datetime import date, datetime
 from dotenv import load_dotenv
-from typing import Dict, Any, Optional
+from typing import Dict, Any, Optional, List
 
 load_dotenv()
 logger = logging.getLogger(__name__)
@@ -164,7 +164,81 @@ def get_all_embeddings() -> list:
 
 def store_embedding(student_id: str, face_encoding: list) -> bool:
     if not _db: return False
-    data = {"face_encoding": face_encoding}
+    data = {"face_encoding": face_encoding, "encoding_status": "done"}
     filters = {"id": f"eq.{student_id}"}
     return _db.update("students", data, filters)
 
+def mark_encoding_failed(student_id: str) -> bool:
+    """Mark a student's encoding as failed in the database."""
+    if not _db: return False
+    data = {"encoding_status": "failed"}
+    filters = {"id": f"eq.{student_id}"}
+    return _db.update("students", data, filters)
+
+def insert_recognition_log(
+    class_id: Optional[str],
+    detected_faces: int,
+    matched_faces: int,
+    unmatched_faces: int,
+    avg_confidence: Optional[float] = None,
+    low_light: bool = False,
+    blur_detected: bool = False,
+    details: Optional[Dict] = None,
+) -> Optional[Dict[str, Any]]:
+    """Log a recognition event for diagnostics and analytics."""
+    if not _db:
+        return None
+    data = {
+        "class_id": class_id if class_id and class_id not in ("", "DEFAULT", "DEFAULT_CLASS_ID") else None,
+        "session_date": date.today().isoformat(),
+        "detected_faces": detected_faces,
+        "matched_faces": matched_faces,
+        "unmatched_faces": unmatched_faces,
+        "avg_confidence": avg_confidence,
+        "low_light": low_light,
+        "blur_detected": blur_detected,
+        "details": details,
+    }
+    res = _db.insert("recognition_logs", data)
+    return res[0] if res else None
+
+def get_attendance_for_date(target_date: str, class_id: Optional[str] = None) -> List[Dict]:
+    """Fetch attendance records for a given date, optionally filtered by class."""
+    if not _db:
+        return []
+    params: Dict[str, Any] = {
+        "select": (
+            "student_id,class_id,date,marked_time,status,confidence_score,period_number,"
+            "students(name,register_number),classes(class_name,department,semester)"
+        ),
+        "date": f"eq.{target_date}",
+        "order": "marked_time.desc",
+    }
+    if class_id and class_id != "all":
+        params["class_id"] = f"eq.{class_id}"
+    return _db.query("attendance", params)
+
+def get_attendance_for_month(year: int, month: int, class_id: Optional[str] = None) -> List[Dict]:
+    """Fetch attendance records for a given month."""
+    if not _db:
+        return []
+    start_date = f"{year}-{month:02d}-01"
+    # End of month
+    if month == 12:
+        end_date = f"{year + 1}-01-01"
+    else:
+        end_date = f"{year}-{month + 1:02d}-01"
+
+    params: Dict[str, Any] = {
+        "select": (
+            "student_id,class_id,date,marked_time,status,confidence_score,period_number,"
+            "students(name,register_number),classes(class_name,department,semester)"
+        ),
+        "date": f"gte.{start_date}",
+        "order": "date.asc,marked_time.asc",
+    }
+    if class_id and class_id != "all":
+        params["class_id"] = f"eq.{class_id}"
+    records = _db.query("attendance", params)
+    # Filter records before end_date
+    return [r for r in records if r.get("date", "") < end_date]

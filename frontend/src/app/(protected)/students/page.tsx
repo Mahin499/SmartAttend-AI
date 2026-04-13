@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import {
     fetchClasses, fetchStudentsByClass, enrollStudent,
-    uploadStudentPhoto, updateStudentEncoding,
+    uploadStudentPhoto, updateStudentEncoding, markEncodingFailed,
     updateStudent, deleteStudent,
     Class, Student
 } from "@/utils/insforge/client";
@@ -183,10 +183,20 @@ export default function StudentsManagementPage() {
         }
     };
 
+    // Re-encoding state
+    const [reEncodingId, setReEncodingId] = useState<string | null>(null);
+    const [reEncodeMsg, setReEncodeMsg] = useState<{ id: string; type: "success" | "error"; text: string } | null>(null);
+
     const recomputeEncoding = async (student: Student) => {
-        if (!student.photo_url) return;
+        if (!student.photo_url) {
+            setReEncodeMsg({ id: student.id, type: "error", text: "No photo available. Please re-upload a photo first." });
+            return;
+        }
+        setReEncodingId(student.id);
+        setReEncodeMsg(null);
         try {
             const imgRes = await fetch(student.photo_url);
+            if (!imgRes.ok) throw new Error("Failed to fetch student photo from storage.");
             const blob = await imgRes.blob();
             const base64 = await new Promise<string>((res) => {
                 const reader = new FileReader();
@@ -201,13 +211,30 @@ export default function StudentsManagementPage() {
             });
 
             if (aiRes.ok) {
-                const { encoding } = await aiRes.json();
-                await updateStudentEncoding(student.id, encoding);
-                await fetch(AI_REFRESH_EMBEDDINGS_ENDPOINT, { method: "POST" });
-                setStudents(prev => prev.map(s => s.id === student.id ? { ...s, face_encoding: encoding } : s));
+                const data = await aiRes.json();
+                if (data.success && data.encoding && Array.isArray(data.encoding)) {
+                    await updateStudentEncoding(student.id, data.encoding);
+                    await fetch(AI_REFRESH_EMBEDDINGS_ENDPOINT, { method: "POST" });
+                    setStudents(prev => prev.map(s => s.id === student.id ? { ...s, face_encoding: data.encoding, encoding_status: 'done' as const } : s));
+                    setReEncodeMsg({ id: student.id, type: "success", text: "Face encoding updated successfully!" });
+                } else {
+                    // Mark as failed in DB
+                    await markEncodingFailed(student.id);
+                    setStudents(prev => prev.map(s => s.id === student.id ? { ...s, encoding_status: 'failed' as const } : s));
+                    setReEncodeMsg({ id: student.id, type: "error", text: data.error || "Encoding failed. Try a clearer photo." });
+                }
+            } else {
+                await markEncodingFailed(student.id);
+                setStudents(prev => prev.map(s => s.id === student.id ? { ...s, encoding_status: 'failed' as const } : s));
+                setReEncodeMsg({ id: student.id, type: "error", text: "AI service error. Please try again later." });
             }
-        } catch (err) {
+        } catch (err: any) {
             console.error("Re-encode failed:", err);
+            setReEncodeMsg({ id: student.id, type: "error", text: err.message || "Re-encoding failed." });
+        } finally {
+            setReEncodingId(null);
+            // Auto-clear message after 4 seconds
+            setTimeout(() => setReEncodeMsg(null), 4000);
         }
     };
 
@@ -467,14 +494,32 @@ export default function StudentsManagementPage() {
                                                         )}
                                                     </td>
                                                     <td className="px-4 py-3">
-                                                        {student.face_encoding && (student.face_encoding as any[]).length > 0 ? (
-                                                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20">
-                                                                <CheckCircle2 size={10} /> {(student.face_encoding as any[]).length}D
-                                                            </span>
-                                                        ) : (
-                                                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20 animate-pulse">
-                                                                Pending
-                                                            </span>
+                                                        {(() => {
+                                                            const status = student.encoding_status || (student.face_encoding && (student.face_encoding as any[]).length > 0 ? 'done' : 'pending');
+                                                            if (status === 'done' && student.face_encoding) {
+                                                                return (
+                                                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                                                                        <CheckCircle2 size={10} /> Done ({(student.face_encoding as any[]).length}D)
+                                                                    </span>
+                                                                );
+                                                            } else if (status === 'failed') {
+                                                                return (
+                                                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-red-500/10 text-red-400 border border-red-500/20">
+                                                                        <XCircle size={10} /> Failed
+                                                                    </span>
+                                                                );
+                                                            } else {
+                                                                return (
+                                                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20 animate-pulse">
+                                                                        Pending
+                                                                    </span>
+                                                                );
+                                                            }
+                                                        })()}
+                                                        {reEncodeMsg && reEncodeMsg.id === student.id && (
+                                                            <div className={`mt-1 text-[10px] font-medium ${reEncodeMsg.type === 'success' ? 'text-emerald-400' : 'text-red-400'}`}>
+                                                                {reEncodeMsg.text}
+                                                            </div>
                                                         )}
                                                     </td>
                                                     <td className="px-4 py-3 text-right">
@@ -487,9 +532,10 @@ export default function StudentsManagementPage() {
                                                                     }
                                                                 }}
                                                                 title="Re-generate face encoding"
-                                                                className="p-1.5 rounded-lg text-slate-400 hover:text-emerald-400 hover:bg-emerald-500/10 transition-colors"
+                                                                disabled={reEncodingId === student.id}
+                                                                className="p-1.5 rounded-lg text-slate-400 hover:text-emerald-400 hover:bg-emerald-500/10 transition-colors disabled:opacity-50"
                                                             >
-                                                                <RefreshCw size={14} />
+                                                                {reEncodingId === student.id ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />}
                                                             </button>
                                                             {/* Edit */}
                                                             <button

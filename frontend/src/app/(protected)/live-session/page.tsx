@@ -2,9 +2,8 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
-import Script from "next/script";
 import { Users, AlertCircle, EyeOff, Maximize2, Cpu, Loader2, Camera } from "lucide-react";
-import { fetchClasses, fetchStudentsByClass, markAttendance, type Class } from "@/utils/insforge/client";
+import { fetchClasses, fetchStudentsByClass, type Class } from "@/utils/insforge/client";
 import { AI_RECOGNIZE_ENDPOINT, AI_START_SESSION_ENDPOINT, AI_STOP_CAMERA_ENDPOINT } from "@/utils/ai/service";
 
 interface DetectionResult {
@@ -15,6 +14,8 @@ interface DetectionResult {
   score?: number;
   confidence: number;
   name: string;
+  register_number?: string;
+  student_id?: string;
 }
 
 interface KnownFacePayload {
@@ -44,7 +45,8 @@ function drawClassicOverlay(canvas: HTMLCanvasElement, video: HTMLVideoElement, 
     }
     const w = x2 - x1;
     const h = y2 - y1;
-    const color = "#00f5ff";
+    const isIdentified = det.name && det.name !== "Unknown" && det.name !== "Unknown individual";
+    const color = isIdentified ? "#00f5ff" : "#ff6b35";
     const confidence = Math.round(det.confidence * 100);
 
     ctx.save();
@@ -59,16 +61,35 @@ function drawClassicOverlay(canvas: HTMLCanvasElement, video: HTMLVideoElement, 
     ctx.moveTo(x2 - len, y2); ctx.lineTo(x2, y2); ctx.lineTo(x2, y2 - len);
     ctx.stroke();
 
-    const bannerH = 40;
-    ctx.fillStyle = "rgba(15, 23, 42, 0.8)";
-    ctx.fillRect(x1, y1 - bannerH - 5, Math.max(w, 120), bannerH);
-    
+    // Banner background
+    const bannerH = isIdentified ? 48 : 32;
+    ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+    ctx.fillRect(x1, y1 - bannerH - 5, Math.max(w, 140), bannerH);
+
+    // Top accent line
     ctx.fillStyle = color;
+    ctx.fillRect(x1, y1 - bannerH - 5, Math.max(w, 140), 2);
+    
     ctx.font = "bold 10px monospace";
     ctx.textAlign = "left";
-    let displayName = det.name === "Unknown" ? "SCANNING ID..." : det.name.toUpperCase();
-    ctx.fillText(`ID: ${displayName}`, x1 + 8, y1 - bannerH + 8);
-    ctx.fillText(`CONF: ${confidence}%`, x1 + 8, y1 - bannerH + 24);
+    
+    if (isIdentified) {
+      // Show name
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(`ID: ${det.name.toUpperCase()}`, x1 + 8, y1 - bannerH + 12);
+      // Show register number if available
+      if (det.register_number) {
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillText(`REG: ${det.register_number}`, x1 + 8, y1 - bannerH + 24);
+      }
+      // Show confidence
+      ctx.fillStyle = color;
+      ctx.fillText(`CONF: ${confidence}%`, x1 + 8, y1 - bannerH + (det.register_number ? 38 : 28));
+    } else {
+      ctx.fillStyle = color;
+      ctx.fillText(`SCANNING...`, x1 + 8, y1 - bannerH + 10);
+      ctx.fillText(`CONF: ${confidence}%`, x1 + 8, y1 - bannerH + 22);
+    }
 
     ctx.restore();
   });
@@ -86,10 +107,12 @@ export default function LiveSessionPage() {
   const [detections, setDetections] = useState<DetectionResult[]>([]);
   const [recognizing, setRecognizing] = useState(false);
   const [recognizedCount, setRecognizedCount] = useState(0);
+  const [totalMatched, setTotalMatched] = useState(0);
   const [backendStatus, setBackendStatus] = useState<"connecting" | "optimal" | "error">("connecting");
   const [classes, setClasses] = useState<Class[]>([]);
   const [selectedClassId, setSelectedClassId] = useState("");
   const [knownFaces, setKnownFaces] = useState<KnownFacePayload[]>([]);
+  const [studentsLoaded, setStudentsLoaded] = useState(0);
 
   useEffect(() => {
     startCamera();
@@ -108,8 +131,15 @@ export default function LiveSessionPage() {
   const checkBackendHealth = async () => {
     try {
         const res = await fetch("/api/ai/service/health");
-        if (res.ok) setBackendStatus("optimal");
-        else setBackendStatus("error");
+        if (res.ok) {
+            const data = await res.json();
+            setBackendStatus("optimal");
+            if (data.cached_students !== undefined) {
+                setStudentsLoaded(data.cached_students);
+            }
+        } else {
+            setBackendStatus("error");
+        }
     } catch {
         setBackendStatus("error");
     }
@@ -160,7 +190,6 @@ export default function LiveSessionPage() {
                 const formData = new FormData();
                 formData.append("frame", blob, "frame.jpg");
                 formData.append("class_id", selectedClassId);
-                formData.append("known_faces", JSON.stringify(knownFaces));
 
                 const res = await fetch(AI_RECOGNIZE_ENDPOINT, {
                     method: "POST",
@@ -169,37 +198,37 @@ export default function LiveSessionPage() {
 
                 if (res.ok) {
                     const responseData = await res.json();
-                    const rawResults = Array.isArray(responseData.results) ? responseData.results : [];
 
-                    rawResults.forEach((item: any) => {
-                        const studentId = item?.student_id || item?.match?.student_id;
-                        const matchName = item?.name || item?.match?.name;
-                        const confidence = item?.student_id
-                            ? Number(item?.confidence ?? 0)
-                            : Number(item?.match?.confidence ?? 0) / 100;
+                    // Backend now handles attendance recording - no need
+                    // to call markAttendance from the frontend. This avoids
+                    // duplicate entries and race conditions.
 
-                        if (!studentId) return;
-
-                        console.log(`Matched Student: ${matchName} (ID: ${studentId}) with ${Math.round(confidence * 100)}% confidence`);
-
-                        markAttendance({
-                            student_id: studentId,
-                            class_id: selectedClassId,
-                            period: "LIVE_SESSION",
-                            confidence,
-                        }).catch(() => undefined);
-                    });
-
+                    // Update overlay from faces array (bounding boxes)
                     if (Array.isArray(responseData.faces)) {
                         const results: DetectionResult[] = responseData.faces;
                         detectionsRef.current = results;
                         setDetections(results);
-                        setRecognizedCount(results.filter((f) => f.name !== "Unknown" && f.name !== "Unknown individual").length);
-                        setBackendStatus("optimal");
-                    } else {
+                        const matched = results.filter((f) => f.name !== "Unknown" && f.name !== "Unknown individual");
+                        setRecognizedCount(matched.length);
+                    } else if (Array.isArray(responseData.results)) {
+                        // Fallback: use results array
+                        const results: DetectionResult[] = responseData.results;
+                        detectionsRef.current = results;
+                        setDetections(results);
+                        setRecognizedCount(results.filter((f) => f.name !== "Unknown").length);
+                    }
+
+                    // Update total matched count from backend response
+                    if (responseData.total_matched !== undefined) {
+                        setTotalMatched(responseData.total_matched);
+                    }
+
+                    setBackendStatus("optimal");
+                } else {
+                    // Try fallback to detection_state endpoint
+                    try {
                         const stateRes = await fetch("/api/ai/service/detection_state");
                         const stateData = await stateRes.json();
-
                         if (Array.isArray(stateData.faces)) {
                             const results: DetectionResult[] = stateData.faces;
                             detectionsRef.current = results;
@@ -207,9 +236,9 @@ export default function LiveSessionPage() {
                             setRecognizedCount(results.filter((f) => f.name !== "Unknown" && f.name !== "Unknown individual").length);
                             setBackendStatus("optimal");
                         }
+                    } catch {
+                        setBackendStatus("error");
                     }
-                } else {
-                    setBackendStatus("error");
                 }
                 setRecognizing(false);
             }, "image/jpeg", 0.7);
@@ -219,7 +248,7 @@ export default function LiveSessionPage() {
             setRecognizing(false);
         }
     }, 600);
-  }, [streamActive, selectedClassId, knownFaces]);
+  }, [streamActive, selectedClassId]);
 
   useEffect(() => {
     if (streamActive) {
@@ -232,10 +261,9 @@ export default function LiveSessionPage() {
 
     const initializeSession = async () => {
       const students = await fetchStudentsByClass(selectedClassId);
+      const facesWithEncoding = students.filter((student) => !!student.face_encoding);
       setKnownFaces(
-        students
-          .filter((student) => !!student.face_encoding)
-          .map((student) => ({
+        facesWithEncoding.map((student) => ({
             student_id: student.id,
             name: student.name,
             register_number: student.register_number,
@@ -244,12 +272,22 @@ export default function LiveSessionPage() {
             encoding: student.face_encoding,
           }))
       );
-      await fetch(`${AI_START_SESSION_ENDPOINT}?class_id=${selectedClassId}`, {
+      setStudentsLoaded(facesWithEncoding.length);
+
+      const res = await fetch(`${AI_START_SESSION_ENDPOINT}?class_id=${selectedClassId}`, {
         method: "POST",
       });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.students_loaded !== undefined) {
+          setStudentsLoaded(data.students_loaded);
+        }
+      }
+
       detectionsRef.current = [];
       setDetections([]);
       setRecognizedCount(0);
+      setTotalMatched(0);
     };
 
     initializeSession().catch(() => setBackendStatus("error"));
@@ -345,7 +383,7 @@ export default function LiveSessionPage() {
             <div>
                <h3 className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-3 flex items-center gap-2">
                    <span className="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
-                   LIVE DETECTIONS — {detections.length} FACE(S)
+                   LIVE DETECTIONS &mdash; {detections.length} FACE(S)
                </h3>
                
                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-sm">
@@ -353,24 +391,27 @@ export default function LiveSessionPage() {
                      const confidence = Math.round((det.confidence ?? det.score ?? 0) * 100);
                      const isIdentified = det.name && det.name !== "Unknown" && det.name !== "Unknown individual";
                      return (
-                        <div key={i} className="bg-slate-300/40 border border-slate-200 rounded-xl p-4 flex gap-4 items-center relative overflow-hidden">
-                            <div className="w-12 h-12 rounded-lg bg-emerald-500/10 flex items-center justify-center shrink-0 border border-emerald-500/20">
-                               <Camera className="text-emerald-400" size={24} />
+                        <div key={i} className={`border rounded-xl p-4 flex gap-4 items-center relative overflow-hidden ${isIdentified ? 'bg-emerald-50/50 border-emerald-200' : 'bg-slate-300/40 border-slate-200'}`}>
+                            <div className={`w-12 h-12 rounded-lg flex items-center justify-center shrink-0 border ${isIdentified ? 'bg-emerald-500/10 border-emerald-500/20' : 'bg-orange-500/10 border-orange-500/20'}`}>
+                               <Camera className={isIdentified ? "text-emerald-400" : "text-orange-400"} size={24} />
                            </div>
                            <div className="flex-1">
                                <div className="flex justify-between items-start mb-1">
                                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest leading-none">
-                                      IDENTIFIED
+                                      {isIdentified ? 'IDENTIFIED' : 'SCANNING'}
                                    </span>
-                                   <span className="bg-cyan-400/20 text-[#2db5c9] text-[10px] px-2 py-0.5 rounded font-bold">
+                                   <span className={`text-[10px] px-2 py-0.5 rounded font-bold ${isIdentified ? 'bg-emerald-400/20 text-emerald-600' : 'bg-orange-400/20 text-orange-600'}`}>
                                       {confidence}%
                                    </span>
                                </div>
-                               <h4 className="font-black text-[13px] mb-2 text-[#2db5c9] tracking-widest uppercase">
-                                   {isIdentified ? det.name : "FACE DETECTED"}
+                               <h4 className={`font-black text-[13px] mb-1 tracking-widest uppercase ${isIdentified ? 'text-emerald-600' : 'text-orange-500'}`}>
+                                   {isIdentified ? det.name : "UNKNOWN FACE"}
                                </h4>
-                               <div className="w-full bg-slate-300 rounded-full h-1.5 mb-2">
-                                   <div className="bg-[#2db5c9] h-1.5 rounded-full" style={{ width: `${confidence}%` }}></div>
+                               {isIdentified && det.register_number && (
+                                 <p className="text-[10px] text-slate-500 mb-1">REG: {det.register_number}</p>
+                               )}
+                               <div className="w-full bg-slate-300 rounded-full h-1.5">
+                                   <div className={`h-1.5 rounded-full ${isIdentified ? 'bg-emerald-500' : 'bg-orange-400'}`} style={{ width: `${confidence}%` }}></div>
                                </div>
                            </div>
                         </div>
@@ -389,16 +430,14 @@ export default function LiveSessionPage() {
                 <div className="space-y-4">
                     <div className="flex justify-between items-center text-sm">
                         <span className="text-slate-500 font-medium">Camera Feed</span>
-                        <div className="flex items-center gap-2 font-bold text-[11px] uppercase tracking-wider text-[#06c270]">
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#06c270]"></span> ACTIVE
+                        <div className={`flex items-center gap-2 font-bold text-[11px] uppercase tracking-wider ${streamActive ? 'text-[#06c270]' : 'text-slate-400'}`}>
+                            <span className={`w-1.5 h-1.5 rounded-full ${streamActive ? 'bg-[#06c270]' : 'bg-slate-400'}`}></span> {streamActive ? 'ACTIVE' : 'INACTIVE'}
                         </div>
                     </div>
                     <div className="w-full h-px bg-slate-100"></div>
                     <div className="flex justify-between items-center text-sm">
-                        <span className="text-slate-500 font-medium">Face Detection</span>
-                        <div className="flex items-center gap-2 font-bold text-[11px] uppercase tracking-wider text-[#06c270]">
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#06c270]"></span> READY
-                        </div>
+                        <span className="text-slate-500 font-medium">Students Loaded</span>
+                        <span className="font-bold text-blue-600">{studentsLoaded}</span>
                     </div>
                     <div className="w-full h-px bg-slate-100"></div>
                     <div className="flex justify-between items-center text-sm">
@@ -415,14 +454,14 @@ export default function LiveSessionPage() {
                         <span className="text-slate-500 font-medium">AI Engine</span>
                         <div className="flex items-center gap-2">
                              {recognizing && <Loader2 size={10} className="animate-spin text-blue-500" />}
-                             <span className="font-mono text-[10px] font-bold text-slate-700 tracking-wider">PYTHON SERVICE</span>
+                             <span className="font-mono text-[10px] font-bold text-slate-700 tracking-wider">ARCFACE + INSIGHTFACE</span>
                         </div>
                     </div>
                     <div className="w-full h-px bg-slate-100"></div>
                     <div className="flex justify-between items-center text-sm">
                         <span className="text-slate-500 font-medium">Service Status</span>
-                        <div className={`flex items-center gap-2 font-bold text-[11px] uppercase tracking-wider ${backendStatus === 'optimal' ? 'text-emerald-500' : 'text-amber-500'}`}>
-                            <span className={`w-1.5 h-1.5 rounded-full ${backendStatus === 'optimal' ? 'bg-emerald-500' : 'bg-amber-500'}`}></span> {backendStatus}
+                        <div className={`flex items-center gap-2 font-bold text-[11px] uppercase tracking-wider ${backendStatus === 'optimal' ? 'text-emerald-500' : backendStatus === 'connecting' ? 'text-amber-500' : 'text-red-500'}`}>
+                            <span className={`w-1.5 h-1.5 rounded-full ${backendStatus === 'optimal' ? 'bg-emerald-500' : backendStatus === 'connecting' ? 'bg-amber-500' : 'bg-red-500'}`}></span> {backendStatus}
                         </div>
                     </div>
                 </div>
