@@ -23,13 +23,13 @@ export default function ProtectedLayout({ children }: { children: React.ReactNod
 
     useEffect(() => {
         const insforge = getInsforgeClient();
-        insforge.auth.getCurrentSession().then(async ({ data }) => {
-            if (!data?.session) {
+        insforge.auth.getCurrentUser().then(async ({ data }) => {
+            if (!data?.user) {
                 router.replace("/login");
                 return;
             }
 
-            const user = data.session.user as any;
+            const user = data.user as any;
             const email = user?.email || "";
 
             // Detect role from DB (same logic as login page) — never trust metadata alone

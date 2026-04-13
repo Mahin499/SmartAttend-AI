@@ -42,9 +42,9 @@ export default function DashboardPage() {
     const [userRole, setUserRole] = useState<string | null>(null);
     useEffect(() => {
         const insforge = getInsforgeClient();
-        insforge.auth.getCurrentSession().then(({ data }) => {
-            const user = data?.session?.user as any;
-            setUserRole(user?.profile?.role || user?.user_metadata?.role || "faculty");
+        insforge.auth.getCurrentUser().then(({ data }) => {
+            const user = data?.user as any;
+            setUserRole(user?.profile?.role || user?.metadata?.role || user?.user_metadata?.role || "faculty");
         });
     }, []);
 

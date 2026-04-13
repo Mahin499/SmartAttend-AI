@@ -50,8 +50,8 @@ function mapStudentRow(row: any): Student {
 
 export async function getCurrentInstituteId(client: ReturnType<typeof createClient>): Promise<string | null> {
     try {
-        const { data } = await client.auth.getCurrentSession();
-        const userId = (data?.session?.user as any)?.id;
+        const { data } = await client.auth.getCurrentUser();
+        const userId = (data?.user as any)?.id;
         if (!userId) return null;
 
         const { data: profile, error } = await (client as any).database

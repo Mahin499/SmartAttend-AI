@@ -25,14 +25,14 @@ export default function OAuthCompletePage() {
         // After OAuth redirect, check if user has a session + profile already set
         const checkSession = async () => {
             try {
-                const { data } = await insforge.auth.getCurrentSession();
-                if (!data?.session) {
-                    // No session - redirect to login
+                const { data } = await insforge.auth.getCurrentUser();
+                if (!data?.user) {
+                    // No user - redirect to login
                     router.push("/login");
                     return;
                 }
 
-                const user = data.session.user;
+                const user = data.user;
                 setUserName((user as any)?.profile?.name || (user as any)?.user_metadata?.full_name || user?.email?.split("@")[0] || "");
                 setUserEmail(user?.email || "");
 

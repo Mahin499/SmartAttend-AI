@@ -19,8 +19,8 @@ export default function PendingApprovalPage() {
     const checkStatus = async () => {
         setChecking(true);
         try {
-            const { data: sessionData } = await insforge.auth.getCurrentSession();
-            const email = sessionData?.session?.user?.email;
+            const { data: userData } = await insforge.auth.getCurrentUser();
+            const email = userData?.user?.email;
             if (!email) { router.replace("/login"); return; }
 
             // Always fetch fresh from DB — no caching

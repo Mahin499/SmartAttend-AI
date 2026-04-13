@@ -91,38 +91,39 @@ export default function DailyReportPage() {
     const handleExport = async (type: string) => {
         if (type === "Excel") {
             try {
-                // Fetch full report data from AI backend
-                const res = await fetch(`${AI_REPORT_ENDPOINT}?date=${date}`);
-                const { data } = await res.json();
-                
-                if (!data || data.length === 0) {
-                    showToast("⚠️ No data available to export for this date.");
+                if (!filtered || filtered.length === 0) {
+                    showToast("⚠️ No data available to export.");
                     return;
                 }
 
-                const rows = [["Student Name", "Register Number", "Class", "Department", "Time", "Status", "Confidence"]];
-                data.forEach((s: any) => {
-                    rows.push([
-                        s.name, 
-                        s.register_number, 
-                        s.class_name || "N/A", 
-                        s.department || "N/A",
-                        new Date(s.marked_time).toLocaleString(),
-                        s.status,
-                        s.confidence ? `${s.confidence}%` : "N/A"
-                    ].map(val => `"${val}"`));
-                });
+                import('xlsx').then((XLSX) => {
+                    // Prepare structured data for Excel
+                    const worksheetData = filtered.map(s => ({
+                        "Student Name": s.name,
+                        "Register Number": s.reg,
+                        "Class": s.class,
+                        "Semester": s.sem,
+                        "Department": s.dept,
+                        "First Seen Today": s.first,
+                        "Last Seen Today": s.last,
+                        "Status": s.status,
+                        "AI Confidence %": s.confidence || "N/A"
+                    }));
 
-                const blob = new Blob([rows.map(e => e.join(",")).join("\n")], { type: 'text/csv;charset=utf-8;' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `attendance_report_${date}.csv`;
-                a.click();
-                URL.revokeObjectURL(url);
-                showToast(`✅ Exported ${data.length} records to CSV`);
+                    const worksheet = XLSX.utils.json_to_sheet(worksheetData);
+                    const workbook = XLSX.utils.book_new();
+                    XLSX.utils.book_append_sheet(workbook, worksheet, "Daily Attendance");
+
+                    // Generate and trigger download
+                    XLSX.writeFile(workbook, `SmartAttend_Attendance_Report_${date}.xlsx`);
+                    
+                    showToast(`✅ Exported ${filtered.length} records to Excel`);
+                }).catch(err => {
+                    console.error("Export Error:", err);
+                    showToast("❌ Export failed. xlsx library processing error.");
+                });
             } catch (err) {
-                showToast("❌ Export failed. AI service unreachable.");
+                console.error("Export Wrapper Error:", err);
             }
         } else {
             showToast(`📥 PDF Export coming soon...`);

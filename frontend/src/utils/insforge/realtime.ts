@@ -27,11 +27,21 @@ export function useStudentCount() {
         };
 
         fetchCount();
-        const timer = window.setInterval(fetchCount, 5000);
-        return () => {
-            cancelled = true;
-            window.clearInterval(timer);
-        };
+        const rt = (client as any).realtime;
+        if (rt) {
+            const channel = "students_count";
+            rt.connect?.();
+            rt.subscribe?.(channel);
+            rt.on?.("INSERT", fetchCount);
+            rt.on?.("DELETE", fetchCount);
+            return () => { 
+                cancelled = true;
+                rt.unsubscribe?.(channel); 
+                rt.off?.("INSERT", fetchCount);
+                rt.off?.("DELETE", fetchCount);
+            };
+        }
+        return () => { cancelled = true; };
     }, []);
     return count;
 }
@@ -244,36 +254,47 @@ export function useAvgAttendance() {
         const client = getInsforgeClient();
         const fetch = async () => {
             const instituteId = await getCurrentInstituteId(client);
-            let query = (client as any).database.from("attendance").select("status");
+            if (!instituteId) return;
             
-            // Note: Scoping attendance by institute usually requires a join with classes
-            // For now, we trust RLS or simplified schema expectations.
-            
-            const { data } = await query;
-            if (data && data.length > 0) {
-                const presentCount = data.filter((d: any) => d.status?.toLowerCase() === "present").length;
-                setAvg(Math.round((presentCount / data.length) * 100));
-            } else {
+            // 1. Get total students count
+            const { count: totalStudents } = await (client as any).database
+                .from("students")
+                .select("id", { count: "exact", head: true })
+                .eq("institute_id", instituteId);
+
+            if (!totalStudents || totalStudents === 0) {
                 setAvg(0);
+                return;
             }
+
+            // 2. Get unique students marked present today
+            const today = new Date().toISOString().split('T')[0];
+            const { data: attendanceData } = await (client as any).database
+                .from("attendance")
+                .select("student_id")
+                .eq("date", today)
+                .eq("status", "Present");
+
+            const uniquePresent = new Set(attendanceData?.map((d: any) => d.student_id)).size;
+            setAvg(Math.round((uniquePresent / totalStudents) * 100));
         };
+
         fetch();
         const rt = (client as any).realtime;
         if (rt) {
-            const channel = "attendance";
             rt.connect?.();
-            rt.subscribe?.(channel);
-            rt.on?.("INSERT", fetch);
-            rt.on?.("UPDATE", fetch);
-            rt.on?.("DELETE", fetch);
+            rt.subscribe?.("attendance-avg-channel");
+            const update = () => fetch();
+            rt.on?.("INSERT", update);
+            rt.on?.("UPDATE", update);
+            rt.on?.("DELETE", update);
             return () => { 
-                rt.unsubscribe?.(channel); 
-                rt.off?.("INSERT", fetch);
-                rt.off?.("UPDATE", fetch);
-                rt.off?.("DELETE", fetch);
+                rt.unsubscribe?.("attendance-avg-channel"); 
+                rt.off?.("INSERT", update);
+                rt.off?.("UPDATE", update);
+                rt.off?.("DELETE", update);
             };
         }
-        return () => { };
     }, []);
     return avg;
 }
@@ -298,11 +319,49 @@ export function useAnomalyCount() {
         const rt = (client as any).realtime;
         if (rt) {
             rt.connect?.();
-            rt.subscribe?.("anomalies-count");
-            rt.on?.("update", fetch);
-            return () => { rt.unsubscribe?.("anomalies-count"); rt.off?.("update", fetch); };
+            rt.subscribe?.("anomalies-rt-count");
+            rt.on?.("INSERT", fetch);
+            rt.on?.("DELETE", fetch);
+            return () => { 
+                rt.unsubscribe?.("anomalies-rt-count"); 
+                rt.off?.("INSERT", fetch);
+                rt.off?.("DELETE", fetch);
+            };
         }
-        return () => { };
+    }, []);
+    return count;
+}
+
+// ── Real-time Present Today Count hook ──────────────────────────────────────
+export function usePresentTodayCount() {
+    const [count, setCount] = useState<number | null>(null);
+    useEffect(() => {
+        const client = getInsforgeClient();
+        const fetch = async () => {
+            const today = new Date().toISOString().split('T')[0];
+            const { data } = await (client as any).database
+                .from("attendance")
+                .select("student_id")
+                .eq("date", today)
+                .eq("status", "Present");
+            
+            const uniquePresent = new Set(data?.map((d: any) => d.student_id)).size;
+            setCount(uniquePresent);
+        };
+        fetch();
+        const rt = (client as any).realtime;
+        if (rt) {
+            rt.connect?.();
+            rt.subscribe?.("attendance-today-rt");
+            const update = () => fetch();
+            rt.on?.("INSERT", update);
+            rt.on?.("DELETE", update);
+            return () => { 
+                rt.unsubscribe?.("attendance-today-rt"); 
+                rt.off?.("INSERT", update);
+                rt.off?.("DELETE", update);
+            };
+        }
     }, []);
     return count;
 }

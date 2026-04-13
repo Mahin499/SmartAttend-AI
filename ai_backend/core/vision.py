@@ -28,12 +28,15 @@ def get_face_encoding(image_base64: str) -> list[float]:
         nparr = np.frombuffer(base64.b64decode(encoded_data), np.uint8)
         img = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
 
+        if img is None:
+            raise ValueError("No valid image provided.")
+
         if not INSIGHTFACE_AVAILABLE:
-            raise RuntimeError("InsightFace model unavailable. Install insightface and ensure the model loads successfully.")
+            raise RuntimeError("InsightFace model unavailable. Check your environment.")
 
         # Run InsightFace
         faces = app.get(img)
-        if not faces:
+        if not faces or len(faces) == 0:
             raise ValueError("No face detected in the image.")
             
         # Get the largest face
@@ -41,7 +44,7 @@ def get_face_encoding(image_base64: str) -> list[float]:
         
         # Normed embedding is usually 512-D float32
         embedding = largest_face.normed_embedding
-        if embedding is None:
+        if embedding is None or len(embedding) == 0:
             raise ValueError("Could not extract embedding from the face.")
             
         return embedding.tolist()
@@ -49,3 +52,4 @@ def get_face_encoding(image_base64: str) -> list[float]:
     except Exception as e:
         logger.error(f"Error computing face encoding: {e}")
         raise e
+

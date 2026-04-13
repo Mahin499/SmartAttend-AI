@@ -11,15 +11,22 @@
   
   /* Futuristic AI Colors */
   --color-ai-blue: #0df0e3;
+  --color-ai-cyan: #00ffff;
   --color-ai-purple: #b026ff;
   --color-ai-bg: #020617;
-  --color-ai-green: #10b981;
-  --color-ai-alert: #f97316;
+  --color-ai-green: #06c270;
+  --color-ai-alert: #ff1a1a;
+  --color-tech-border: rgba(13, 240, 227, 0.2);
   
-  --font-display: "Inter", sans-serif;
-  --font-mono: "JetBrains Mono", monospace;
+  --font-tech: "JetBrains Mono", "Space Mono", monospace;
 
   --animate-scan: scan 3s linear infinite;
+  --animate-glow: glow 2s ease-in-out infinite alternate;
+}
+
+@keyframes glow {
+  from { text-shadow: 0 0 5px var(--color-ai-blue), 0 0 10px var(--color-ai-blue); }
+  to { text-shadow: 0 0 10px var(--color-ai-blue), 0 0 20px var(--color-ai-blue); }
 }
 
 @keyframes scan {
@@ -35,7 +42,7 @@
   }
 
   body {
-    @apply bg-background-dark text-slate-100 font-display antialiased;
+    @apply bg-background-dark text-slate-100 font-tech antialiased;
     background-color: var(--color-ai-bg);
   }
 }
@@ -93,16 +100,49 @@
     background-clip: text;
   }
 
+  .circuit-bg {
+    background-color: var(--color-ai-bg);
+    background-image: 
+      radial-gradient(circle at 2px 2px, rgba(13, 240, 227, 0.05) 1px, transparent 0);
+    background-size: 24px 24px;
+  }
+
+  .tech-card {
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--color-tech-border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .tech-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--color-ai-blue), transparent);
+    animation: tech-line 3s linear infinite;
+  }
+
+  @keyframes tech-line {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+
+  .glow-text {
+    animation: var(--animate-glow);
+  }
+
   .scan-box {
     position: relative;
-    box-shadow: 0 0 0 2px rgba(13, 240, 227, 0.2), 
-                inset 0 0 20px rgba(13, 240, 227, 0.1);
+    box-shadow: 0 0 0 1px var(--color-tech-border), 
+                inset 0 0 20px rgba(13, 240, 227, 0.05);
   }
   .scan-box::before, .scan-box::after, .scan-box-inner::before, .scan-box-inner::after {
-    content: ''; position: absolute; width: 20px; height: 20px; border-color: var(--color-ai-blue); border-style: solid;
+    content: ''; position: absolute; width: 12px; height: 12px; border-color: var(--color-ai-blue); border-style: solid;
   }
-  .scan-box::before { top: -2px; left: -2px; border-width: 2px 0 0 2px; }
-  .scan-box::after { top: -2px; right: -2px; border-width: 2px 2px 0 0; }
-  .scan-box-inner::before { bottom: -2px; left: -2px; border-width: 0 0 2px 2px; }
-  .scan-box-inner::after { bottom: -2px; right: -2px; border-width: 0 2px 2px 0; }
+  .scan-box::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+  .scan-box::after { top: -1px; right: -1px; border-width: 2px 2px 0 0; }
+  .scan-box-inner::before { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; }
+  .scan-box-inner::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
 }

@@ -18,7 +18,8 @@ import {
     LogOut,
     Menu,
     X,
-    Bell
+    Bell,
+    Zap
 } from "lucide-react";
 
 const navItems = [
@@ -40,6 +41,11 @@ const reportItems = [
 
 const aiItems = [
     { href: "/ai-validation", icon: Cpu, label: "AI Validation" },
+];
+
+const demoItems = [
+    { href: "/demo-session", icon: Zap, label: "✨ Demo Session" },
+    { href: "/demo-dashboard", icon: LayoutDashboard, label: "✨ Demo Dashboard" },
 ];
 
 // ─── Desktop Sidebar ────────────────────────────────────────────────────────
@@ -121,14 +127,12 @@ export default function Sidebar({ role = "faculty" }: { role?: "principal" | "fa
                             <NavLink key={item.href} href={item.href} icon={<item.icon size={20} />} label={item.label} active={isActive(item.href)} onClick={() => setMobileOpen(false)} />
                         ))}
                     </div>
-                    {visibleAiItems.length > 0 && (
-                        <div className="pt-2 mt-2 border-t border-white/8">
-                            <p className="px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">AI Systems</p>
-                            {visibleAiItems.map(item => (
-                                <NavLink key={item.href} href={item.href} icon={<item.icon size={20} />} label={item.label} active={isActive(item.href)} onClick={() => setMobileOpen(false)} />
-                            ))}
-                        </div>
-                    )}
+                    <div className="pt-2 mt-2 border-t border-white/8">
+                        <p className="px-3 text-xs font-semibold text-cyan-400 uppercase tracking-wider mb-2">Presentation Demo</p>
+                        {demoItems.map(item => (
+                            <NavLink key={item.href} href={item.href} icon={<item.icon size={20} />} label={item.label} active={isActive(item.href)} onClick={() => setMobileOpen(false)} />
+                        ))}
+                    </div>
                 </nav>
 
                 <div className="p-4 border-t border-white/8">
@@ -173,6 +177,12 @@ export default function Sidebar({ role = "faculty" }: { role?: "principal" | "fa
                             ))}
                         </div>
                     )}
+                    <div className="pt-2 mt-2 border-t border-border-dark">
+                        <p className="px-3 text-xs font-semibold text-cyan-400 uppercase tracking-wider mb-2">Presentation Demo</p>
+                        {demoItems.map(item => (
+                            <NavLink key={item.href} href={item.href} icon={<item.icon size={20} />} label={item.label} active={isActive(item.href)} />
+                        ))}
+                    </div>
                 </nav>
 
                 <div className="p-4 border-t border-border-dark">

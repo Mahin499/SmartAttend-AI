@@ -71,9 +71,9 @@ export default function AIValidationPage() {
     useEffect(() => {
         const fetchRole = async () => {
             const client = await import("@/utils/insforge/client").then(m => m.getInsforgeClient());
-            const { data } = await client.auth.getCurrentSession();
-            if (data?.session?.user?.metadata?.role) {
-                setUserRole(data.session.user.metadata.role as string);
+            const { data } = await client.auth.getCurrentUser();
+            if (data?.user?.metadata?.role) {
+                setUserRole(data.user.metadata.role as string);
             }
         };
         fetchRole();

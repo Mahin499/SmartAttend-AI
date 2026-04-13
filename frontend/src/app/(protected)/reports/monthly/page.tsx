@@ -87,6 +87,26 @@ export default function MonthlyReportPage() {
     const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
     const pageData = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE);
 
+                const formatted = Array.from(map.values()).map((s: any) => ({
+                    ...s,
+                    pct: s.total > 0 ? Math.round(((s.present + s.late) / s.total) * 100) : 0
+                }));
+                formatted.sort((a, b) => a.name.localeCompare(b.name));
+                setAllData(formatted);
+            }
+        };
+        fetchData();
+    }, [month, year]);
+
+    const filtered = useMemo(() => allData.filter(s => {
+        if (search && !s.name.toLowerCase().includes(search.toLowerCase()) && !s.reg.includes(search)) return false;
+        if (classFilter !== "All Classes" && s.class !== classFilter) return false;
+        return true;
+    }), [allData, search, classFilter]);
+
+    const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+    const pageData = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+
     return (
         <div className="flex-1 overflow-y-auto w-full relative">
             {toast && <div className="fixed top-4 right-4 z-50 px-5 py-3 bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-semibold rounded-xl shadow-2xl">{toast}</div>}
@@ -105,7 +125,25 @@ export default function MonthlyReportPage() {
                         <button onClick={() => showToast("📥 Exporting PDF... (demo mode)")} className="flex items-center gap-2 px-4 py-2 border border-border-light dark:border-slate-700 rounded-lg text-slate-700 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-sm font-medium shadow-sm">
                             <Download size={16} /> Export PDF
                         </button>
-                        <button onClick={() => showToast("📊 Exporting Excel... (demo mode)")} className="flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition-colors text-sm font-medium shadow-sm">
+                        <button onClick={() => {
+                            import("xlsx").then((XLSX) => {
+                                const exportData = filtered.map(s => ({
+                                    "Student Name": s.name,
+                                    "Register Number": s.reg,
+                                    "Class": s.class,
+                                    "Present": s.present,
+                                    "Absent": s.absent,
+                                    "Late": s.late,
+                                    "Total Sessions": s.total,
+                                    "Attendance %": s.pct + "%"
+                                }));
+                                const ws = XLSX.utils.json_to_sheet(exportData);
+                                const wb = XLSX.utils.book_new();
+                                XLSX.utils.book_append_sheet(wb, ws, "Monthly Report");
+                                XLSX.writeFile(wb, `Monthly_Report_${month}_${year}.xlsx`);
+                                showToast("✅ Excel Downloaded!");
+                            });
+                        }} className="flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition-colors text-sm font-medium shadow-sm">
                             <FileSpreadsheet size={16} /> Export Excel
                         </button>
                     </div>

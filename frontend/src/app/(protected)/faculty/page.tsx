@@ -15,8 +15,8 @@ export default function FacultyDashboardPage() {
     // Fetch real student count for the logged-in faculty from the DB
     useEffect(() => {
         const insforge = getInsforgeClient();
-        insforge.auth.getCurrentSession().then(async ({ data }) => {
-            const userId = data?.session?.user?.id;
+        insforge.auth.getCurrentUser().then(async ({ data }) => {
+            const userId = data?.user?.id;
             if (!userId) return;
 
             // Step 1: get classes assigned to this faculty

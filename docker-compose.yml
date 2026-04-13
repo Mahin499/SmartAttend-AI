@@ -17,9 +17,9 @@ services:
   # FastAPI AI Service
   ai-service:
     build:
-      context: ./ai-service
+      context: ./ai_backend
       dockerfile: Dockerfile
     ports:
       - "8000:8000"
     env_file:
-      - ./ai-service/.env
+      - ./ai_backend/.env
