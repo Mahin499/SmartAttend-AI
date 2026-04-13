@@ -10,13 +10,18 @@ import uvicorn
 import logging
 import numpy as np
 import time
-from datetime import datetime
+from datetime import datetime, date
 
 try:
     import pandas as pd
 except ImportError:
     pd = None
     logging.getLogger(__name__).warning("Pandas not installed - attendance Excel logging will use CSV fallback.")
+
+try:
+    import openpyxl
+except ImportError:
+    openpyxl = None
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -43,9 +48,15 @@ marked_uploaded: set = set()
 embedding_cache = {"data": [], "last_sync": 0}
 CACHE_TTL = 300  # refreshed explicitly after enrollment/re-encoding
 MATCH_THRESHOLD = 0.55
+HIGH_CONFIDENCE_THRESHOLD = 0.70
 UNKNOWN_LABEL = "Unknown"
 DEFAULT_PERIOD = "LIVE_SESSION"
 INVALID_CLASS_IDS = {"", "DEFAULT", "DEFAULT_CLASS_ID", "LIVE_SESSION"}
+
+# Recognition failure log buffer (flushed periodically to DB)
+_recognition_log_buffer: list = []
+_last_log_flush = 0
+LOG_FLUSH_INTERVAL = 30  # seconds
 
 
 def normalize_embedding(emb: np.ndarray) -> np.ndarray:
@@ -171,14 +182,25 @@ def match_embedding(embedding: np.ndarray, db_students: list[dict]) -> dict:
 
 def detect_and_match_faces(frame: np.ndarray, db_students: list[dict]) -> list[dict]:
     try:
-        from core.vision import app as insight_app, INSIGHTFACE_AVAILABLE
+        from core.vision import app as insight_app, INSIGHTFACE_AVAILABLE, preprocess_image, assess_image_quality
     except Exception:
         insight_app = None
         INSIGHTFACE_AVAILABLE = False
 
     matches: list[dict] = []
+
     if INSIGHTFACE_AVAILABLE and insight_app is not None:
-        detected_faces = insight_app.get(frame)
+        # Assess and preprocess for low-light / blur
+        try:
+            quality = assess_image_quality(frame)
+            processed = frame
+            if quality.get("low_light") or quality.get("blur_detected"):
+                processed = preprocess_image(frame)
+                logger.debug(f"Frame preprocessed: brightness={quality['brightness']}, blur={quality['blur_score']}")
+        except Exception:
+            processed = frame
+
+        detected_faces = insight_app.get(processed)
         for face in sorted(
             detected_faces,
             key=lambda item: (item.bbox[2] - item.bbox[0]) * (item.bbox[3] - item.bbox[1]),
@@ -245,7 +267,7 @@ def record_match(face_result: dict, class_id: str, marked_attendance: set[str], 
         if matched_name not in marked_uploaded:
             log_attendance_excel(matched_name, confidence)
             marked_uploaded.add(matched_name)
-            logger.info(f"✓ Marked (Excel): {matched_name} ({confidence*100:.1f}%)")
+            logger.info(f"Marked (Excel): {matched_name} ({confidence*100:.1f}%)")
         return
 
     if not matched_id or matched_id in marked_attendance:
@@ -279,9 +301,58 @@ def record_match(face_result: dict, class_id: str, marked_attendance: set[str], 
         ),
     )
     marked_attendance.add(matched_id)
-    logger.info(f"✓ Marked: {matched_name} ({confidence*100:.1f}%)")
+    logger.info(f"Marked: {matched_name} ({confidence*100:.1f}%)")
+
+
+def flush_recognition_logs(class_id: str | None, frame_faces: list[dict]):
+    """Buffer and periodically flush recognition logs to the database."""
+    global _last_log_flush, _recognition_log_buffer
+
+    detected = len(frame_faces)
+    matched = sum(1 for f in frame_faces if f.get("student_id") and f["name"] != UNKNOWN_LABEL)
+    unmatched = detected - matched
+    confidences = [f["confidence"] for f in frame_faces if f.get("confidence", 0) > 0]
+    avg_conf = sum(confidences) / len(confidences) if confidences else None
+
+    _recognition_log_buffer.append({
+        "class_id": class_id,
+        "detected": detected,
+        "matched": matched,
+        "unmatched": unmatched,
+        "avg_conf": avg_conf,
+    })
+
+    now = time.time()
+    if now - _last_log_flush < LOG_FLUSH_INTERVAL:
+        return
+
+    # Aggregate buffered logs
+    total_detected = sum(e["detected"] for e in _recognition_log_buffer)
+    total_matched = sum(e["matched"] for e in _recognition_log_buffer)
+    total_unmatched = sum(e["unmatched"] for e in _recognition_log_buffer)
+    all_confs = [e["avg_conf"] for e in _recognition_log_buffer if e["avg_conf"] is not None]
+    overall_avg = sum(all_confs) / len(all_confs) if all_confs else None
+
+    try:
+        insert_recognition_log(
+            class_id=class_id,
+            detected_faces=total_detected,
+            matched_faces=total_matched,
+            unmatched_faces=total_unmatched,
+            avg_confidence=overall_avg,
+        )
+    except Exception as e:
+        logger.error(f"Failed to flush recognition logs: {e}")
+
+    _recognition_log_buffer.clear()
+    _last_log_flush = now
+
 
 def log_attendance_excel(name: str, confidence: float):
+    """Log attendance to an Excel file with daily sheets."""
+    today_str = datetime.now().strftime("%Y-%m-%d")
+    month_str = datetime.now().strftime("%Y-%m")
+
     if pd is None:
         csv_filename = "attendance_uploads.csv"
         row = f"{name},{datetime.now().strftime('%Y-%m-%d %H:%M:%S')},{confidence*100:.1f}%\n"
@@ -294,24 +365,33 @@ def log_attendance_excel(name: str, confidence: float):
                 f.write(row)
         return
 
-    filename = "attendance_uploads.xlsx"
+    filename = f"attendance_{month_str}.xlsx"
     record = {
         "Name": [name],
-        "Time": [datetime.now().strftime("%Y-%m-%d %H:%M:%S")],
+        "Date": [today_str],
+        "Time": [datetime.now().strftime("%H:%M:%S")],
         "Confidence": [f"{confidence*100:.1f}%"]
     }
     df_new = pd.DataFrame(record)
-    
-    if os.path.exists(filename):
+
+    if os.path.exists(filename) and openpyxl is not None:
         try:
-            df_existing = pd.read_excel(filename)
-            df_combined = pd.concat([df_existing, df_new], ignore_index=True)
-            df_combined.to_excel(filename, index=False)
+            with pd.ExcelFile(filename, engine="openpyxl") as xls:
+                existing_sheets = xls.sheet_names
+                if today_str in existing_sheets:
+                    df_existing = pd.read_excel(xls, sheet_name=today_str)
+                    df_combined = pd.concat([df_existing, df_new], ignore_index=True)
+                else:
+                    df_combined = df_new
+
+            with pd.ExcelWriter(filename, engine="openpyxl", mode="a", if_sheet_exists="replace") as writer:
+                df_combined.to_excel(writer, sheet_name=today_str, index=False)
         except Exception as e:
             logger.error(f"Error appending to excel: {e}")
-            df_new.to_excel(filename, index=False)
+            df_new.to_excel(filename, sheet_name=today_str, index=False)
     else:
-        df_new.to_excel(filename, index=False)
+        df_new.to_excel(filename, sheet_name=today_str, index=False)
+
 
 # ── Camera helpers ────────────────────────────────────────────────────────────
 def get_camera():
@@ -329,7 +409,11 @@ def release_camera():
         cap = None
 
 # ── Import helpers ────────────────────────────────────────────────────────────
-from core.database import insert_ai_validation, get_all_embeddings, insert_attendance, insert_anomaly
+from core.database import (
+    insert_ai_validation, get_all_embeddings, insert_attendance,
+    insert_anomaly, insert_recognition_log, get_attendance_for_date,
+    get_attendance_for_month, store_embedding, mark_encoding_failed,
+)
 from core.detection import (
     get_yolo_face_boxes,
     get_yolo_detections,
@@ -352,7 +436,7 @@ async def generate_frames(class_id: str = "DEFAULT_CLASS_ID"):
 
     # Pre-fetch student embeddings from DB once per session
     db_students = get_cached_embeddings()
-    logger.info(f"Session started — {len(db_students)} students loaded for matching.")
+    logger.info(f"Session started - {len(db_students)} students loaded for matching.")
 
     # Track who has already been marked this session to avoid duplicates
     marked_attendance: set = set()
@@ -390,6 +474,10 @@ async def generate_frames(class_id: str = "DEFAULT_CLASS_ID"):
                     float(face_result["confidence"]),
                 )
                 record_match(face_result, class_id, marked_attendance, "Live-Session")
+
+            # Log recognition stats periodically
+            if frame_faces:
+                flush_recognition_logs(class_id, frame_faces)
 
         except Exception as e:
             logger.error(f"Face detection pipeline error: {e}")
@@ -471,12 +559,17 @@ def read_root():
 
 @app.get("/health")
 def health_check():
+    try:
+        from core.vision import INSIGHTFACE_AVAILABLE as ifa
+    except Exception:
+        ifa = False
     return {
         "status": "ok",
         "service": "SmartAttend AI Backend",
         "yolo": YOLO_AVAILABLE,
-        "insightface": "core.vision" in globals() or "insightface" in str(locals()),
-        "uptime": time.time() - start_time
+        "insightface": ifa,
+        "uptime": time.time() - start_time,
+        "cached_students": len(embedding_cache.get("data", [])),
     }
 
 @app.get("/ping")
@@ -519,8 +612,11 @@ def start_session(class_id: str = Query("DEFAULT_CLASS_ID")):
     """Called by browser to signal a new session is starting."""
     global current_detections
     current_detections = {"class_id": class_id, "faces": [], "marked": []}
-    logger.info(f"Browser session started: {class_id}")
-    return {"status": "ok", "class_id": class_id}
+    # Refresh embeddings at session start for latest enrollments
+    clear_embedding_cache()
+    count = len(get_cached_embeddings())
+    logger.info(f"Browser session started: {class_id} ({count} students loaded)")
+    return {"status": "ok", "class_id": class_id, "students_loaded": count}
 
 
 @app.post("/api/refresh_embeddings")
@@ -571,7 +667,8 @@ async def process_frame_upload(
 ):
     """
     Receives JPEG frame from the browser, runs AI pipeline,
-    updates /detection_state with latest face detections.
+    returns face detections with bounding boxes, names, and confidence scores.
+    Also records attendance for matched faces (deduplicated per session).
     """
     global current_detections, last_anomaly_time
 
@@ -586,11 +683,27 @@ async def process_frame_upload(
         marked_ids = set(current_detections.get("marked", []))
         frame_faces = detect_and_match_faces(img, db_students)
 
+        # Record attendance for matched faces (backend handles dedup)
+        results_for_response = []
         for face_result in frame_faces:
             record_match(face_result, class_id, marked_ids, "Browser-Frame")
+            results_for_response.append({
+                "student_id": face_result.get("student_id"),
+                "name": face_result.get("name", UNKNOWN_LABEL),
+                "register_number": face_result.get("register_number"),
+                "confidence": face_result.get("confidence", 0),
+                "x1": face_result.get("x1", 0),
+                "y1": face_result.get("y1", 0),
+                "x2": face_result.get("x2", 0),
+                "y2": face_result.get("y2", 0),
+            })
 
         current_detections["faces"] = frame_faces
         current_detections["marked"] = list(marked_ids)
+
+        # Log recognition stats
+        if frame_faces:
+            flush_recognition_logs(class_id, frame_faces)
 
         # Phone detection
         try:
@@ -618,7 +731,13 @@ async def process_frame_upload(
             insert_anomaly(None, "Unknown", class_id, "Sleeping", 90.0)
             last_anomaly_time = now
 
-        return {"status": "ok", "faces": len(frame_faces), "results": frame_faces}
+        return {
+            "status": "ok",
+            "faces": frame_faces,        # bounding boxes for canvas overlay
+            "results": results_for_response,  # matched students for attendance
+            "total_detected": len(frame_faces),
+            "total_matched": sum(1 for f in frame_faces if f.get("student_id") and f["name"] != UNKNOWN_LABEL),
+        }
 
     except Exception as e:
         logger.error(f"process_frame_upload error: {e}")
@@ -681,11 +800,21 @@ async def detect_face(req: EnrollRequest):
     """Verifies if a face is present in the image before enrollment."""
     try:
         import base64
+        from core.vision import assess_image_quality
+
         content = base64.b64decode(req.image_base64.split(",")[-1])
         nparr = np.frombuffer(content, np.uint8)
         img = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
         if img is None:
             return {"success": False, "error": "Invalid image data"}
+
+        # Assess image quality
+        quality = assess_image_quality(img)
+        warnings = []
+        if quality["low_light"]:
+            warnings.append("Low light detected - consider improving lighting.")
+        if quality["blur_detected"]:
+            warnings.append("Image appears blurry - try holding the camera steady.")
 
         try:
             from core.vision import app as insight_app, INSIGHTFACE_AVAILABLE
@@ -695,7 +824,10 @@ async def detect_face(req: EnrollRequest):
 
         face_count = 0
         if INSIGHTFACE_AVAILABLE and insight_app is not None:
-            face_count = len(insight_app.get(img))
+            # Preprocess if needed
+            from core.vision import preprocess_image
+            processed = preprocess_image(img) if quality["low_light"] or quality["blur_detected"] else img
+            face_count = len(insight_app.get(processed))
         else:
             boxes = get_yolo_face_boxes(img)
             if not boxes:
@@ -705,20 +837,39 @@ async def detect_face(req: EnrollRequest):
             face_count = len(boxes)
 
         if face_count == 0:
-            return {"success": False, "error": "No face detected. Please ensure your face is clearly visible."}
+            return {
+                "success": False,
+                "error": "No face detected. Please ensure your face is clearly visible.",
+                "quality": quality,
+                "warnings": warnings,
+            }
         if face_count > 1:
-            return {"success": False, "error": "Multiple faces detected. Please ensure only one person is in the frame."}
+            return {
+                "success": False,
+                "error": "Multiple faces detected. Please ensure only one person is in the frame.",
+                "quality": quality,
+                "warnings": warnings,
+            }
 
-        return {"success": True, "message": "Face detected successfully"}
+        return {
+            "success": True,
+            "message": "Face detected successfully",
+            "quality": quality,
+            "warnings": warnings,
+        }
     except Exception as e:
         logger.error(f"Detect error: {e}")
         return {"success": False, "error": str(e)}
+
+
+# ── Reports endpoints ──────────────────────────────────────────────────────────
 
 @app.get("/api/reports/attendance")
 async def get_attendance_report(
     class_id: str = "all",
     report_date: str | None = Query(None, alias="date"),
     month: str | None = None,
+    year: str | None = None,
 ):
     """Generate attendance report data. Frontend will convert to Excel."""
     from core.database import get_db_client
@@ -727,19 +878,19 @@ async def get_attendance_report(
     if not db_client:
         return {"success": False, "error": "Database configuration is not available."}
 
-    params = {
-        "select": (
-            "student_id,class_id,date,marked_time,status,confidence_score,"
-            "students(name,register_number),classes(class_name,department,semester)"
-        ),
-        "order": "marked_time.desc",
-    }
-    if class_id != "all":
-        params["class_id"] = f"eq.{class_id}"
-    if report_date:
-        params["date"] = f"eq.{report_date}"
+    # If month+year provided, fetch monthly data
+    if month and year:
+        try:
+            m = int(month)
+            y = int(year)
+            records = get_attendance_for_month(y, m, class_id if class_id != "all" else None)
+        except (ValueError, TypeError):
+            return {"success": False, "error": "Invalid month or year parameter."}
+    else:
+        # Default to date-based report
+        target_date = report_date or date.today().isoformat()
+        records = get_attendance_for_date(target_date, class_id if class_id != "all" else None)
 
-    records = db_client.query("attendance", params)
     formatted = []
     for row in records:
         student = row.get("students") or {}
@@ -760,14 +911,39 @@ async def get_attendance_report(
                 "department": class_row.get("department", UNKNOWN_LABEL),
                 "semester": class_row.get("semester"),
                 "date": row.get("date"),
+                "period": row.get("period_number", DEFAULT_PERIOD),
                 "marked_time": row.get("marked_time"),
                 "status": row.get("status"),
                 "confidence": confidence_pct,
             }
         )
 
-    return {"success": True, "data": formatted}
+    return {"success": True, "data": formatted, "count": len(formatted)}
 
+
+@app.get("/api/reports/recognition_logs")
+async def get_recognition_logs(
+    class_id: str = "all",
+    report_date: str | None = Query(None, alias="date"),
+):
+    """Get recognition failure logs for diagnostics."""
+    from core.database import get_db_client
+    db_client = get_db_client()
+    if not db_client:
+        return {"success": False, "error": "Database not configured."}
+
+    params = {
+        "select": "*",
+        "order": "created_at.desc",
+        "limit": "50",
+    }
+    if report_date:
+        params["session_date"] = f"eq.{report_date}"
+    if class_id != "all":
+        params["class_id"] = f"eq.{class_id}"
+
+    logs = db_client.query("recognition_logs", params)
+    return {"success": True, "data": logs}
 
 
 if __name__ == "__main__":

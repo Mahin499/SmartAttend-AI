@@ -4,6 +4,8 @@ import { useState, useEffect } from "react";
 import { getInsforgeClient, getCurrentInstituteId } from "./client";
 
 // ── Real-time student count hook ─────────────────────────────────────────────
+// Polls every 5s AND subscribes to realtime events on the students table
+// so the dashboard Total Students card updates immediately after enrollment.
 export function useStudentCount() {
     const [count, setCount] = useState<number | null>(null);
     useEffect(() => {
@@ -27,12 +29,76 @@ export function useStudentCount() {
         };
 
         fetchCount();
+
+        // Poll every 5s as fallback
         const timer = window.setInterval(fetchCount, 5000);
+
+        // Also subscribe to realtime events for instant updates
+        const rt = (client as any).realtime;
+        if (rt) {
+            const channel = "students";
+            rt.connect?.();
+            rt.subscribe?.(channel);
+            rt.on?.("INSERT", fetchCount);
+            rt.on?.("DELETE", fetchCount);
+            return () => {
+                cancelled = true;
+                window.clearInterval(timer);
+                rt.unsubscribe?.(channel);
+                rt.off?.("INSERT", fetchCount);
+                rt.off?.("DELETE", fetchCount);
+            };
+        }
+
         return () => {
             cancelled = true;
             window.clearInterval(timer);
         };
     }, []);
+    return count;
+}
+
+// ── Real-time student count per class ────────────────────────────────────────
+// Returns the count of students for a specific class_id, updated in real-time.
+export function useStudentCountByClass(classId: string | null) {
+    const [count, setCount] = useState<number | null>(null);
+    useEffect(() => {
+        if (!classId) { setCount(0); return; }
+        const client = getInsforgeClient();
+        let cancelled = false;
+
+        const fetchCount = async () => {
+            const { count: c, error } = await (client as any).database
+                .from("students")
+                .select("id", { count: "exact", head: true })
+                .eq("class_id", classId);
+            if (!cancelled) {
+                setCount(error ? 0 : (c ?? 0));
+            }
+        };
+
+        fetchCount();
+        const timer = window.setInterval(fetchCount, 8000);
+
+        const rt = (client as any).realtime;
+        if (rt) {
+            const channel = `students-class-${classId}`;
+            rt.connect?.();
+            rt.subscribe?.(channel);
+            const handler = () => fetchCount();
+            rt.on?.("INSERT", handler);
+            rt.on?.("DELETE", handler);
+            return () => {
+                cancelled = true;
+                window.clearInterval(timer);
+                rt.unsubscribe?.(channel);
+                rt.off?.("INSERT", handler);
+                rt.off?.("DELETE", handler);
+            };
+        }
+
+        return () => { cancelled = true; window.clearInterval(timer); };
+    }, [classId]);
     return count;
 }
 
@@ -238,42 +304,52 @@ export async function getMeetingAttendance(meetingId: string) {
 }
 
 // ── Real-time Avg Attendance hook ──────────────────────────────────────────
+// Scoped to today's date for performance. Calculates present / total for the day.
 export function useAvgAttendance() {
     const [avg, setAvg] = useState<number | null>(null);
     useEffect(() => {
         const client = getInsforgeClient();
-        const fetch = async () => {
-            const instituteId = await getCurrentInstituteId(client);
-            let query = (client as any).database.from("attendance").select("status");
-            
-            // Note: Scoping attendance by institute usually requires a join with classes
-            // For now, we trust RLS or simplified schema expectations.
-            
-            const { data } = await query;
-            if (data && data.length > 0) {
-                const presentCount = data.filter((d: any) => d.status?.toLowerCase() === "present").length;
-                setAvg(Math.round((presentCount / data.length) * 100));
-            } else {
+        const fetchAvg = async () => {
+            const today = new Date().toISOString().split("T")[0];
+
+            // Get total attendance records for today
+            const { data, error } = await (client as any).database
+                .from("attendance")
+                .select("status")
+                .eq("date", today);
+
+            if (error || !data || data.length === 0) {
                 setAvg(0);
+                return;
             }
+
+            const presentCount = data.filter((d: any) => {
+                const s = (d.status || "").toLowerCase();
+                return s === "present" || s === "late";
+            }).length;
+            setAvg(Math.round((presentCount / data.length) * 100));
         };
-        fetch();
+
+        fetchAvg();
+
+        // Poll every 10s
+        const timer = window.setInterval(fetchAvg, 10000);
+
         const rt = (client as any).realtime;
         if (rt) {
             const channel = "attendance";
             rt.connect?.();
             rt.subscribe?.(channel);
-            rt.on?.("INSERT", fetch);
-            rt.on?.("UPDATE", fetch);
-            rt.on?.("DELETE", fetch);
+            rt.on?.("INSERT", fetchAvg);
+            rt.on?.("UPDATE", fetchAvg);
             return () => { 
+                window.clearInterval(timer);
                 rt.unsubscribe?.(channel); 
-                rt.off?.("INSERT", fetch);
-                rt.off?.("UPDATE", fetch);
-                rt.off?.("DELETE", fetch);
+                rt.off?.("INSERT", fetchAvg);
+                rt.off?.("UPDATE", fetchAvg);
             };
         }
-        return () => { };
+        return () => { window.clearInterval(timer); };
     }, []);
     return avg;
 }
@@ -370,8 +446,9 @@ export function useRecentAttendance(limit: number = 5) {
         if (rt) {
             rt.connect?.();
             rt.subscribe?.("recent-attendance");
+            rt.on?.("INSERT", fetch);
             rt.on?.("update", fetch);
-            return () => { rt.unsubscribe?.("recent-attendance"); rt.off?.("update", fetch); };
+            return () => { rt.unsubscribe?.("recent-attendance"); rt.off?.("INSERT", fetch); rt.off?.("update", fetch); };
         }
         return () => { };
     }, [limit]);

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Download, Search, CalendarDays, Filter, ChevronLeft, ChevronRight, FileSpreadsheet, CheckCircle2, X } from "lucide-react";
 import { getInsforgeClient } from "@/utils/insforge/client";
 import { AI_REPORT_ENDPOINT } from "@/utils/ai/service";
+import { exportDailyXlsx, type AttendanceRow } from "@/utils/export-xlsx";
 
 const STATUS_STYLE: Record<string, string> = {
     Present: "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400",
@@ -93,39 +94,34 @@ export default function DailyReportPage() {
             try {
                 // Fetch full report data from AI backend
                 const res = await fetch(`${AI_REPORT_ENDPOINT}?date=${date}`);
-                const { data } = await res.json();
+                const result = await res.json();
+                const data = result.data;
                 
                 if (!data || data.length === 0) {
-                    showToast("⚠️ No data available to export for this date.");
+                    showToast("No data available to export for this date.");
                     return;
                 }
 
-                const rows = [["Student Name", "Register Number", "Class", "Department", "Time", "Status", "Confidence"]];
-                data.forEach((s: any) => {
-                    rows.push([
-                        s.name, 
-                        s.register_number, 
-                        s.class_name || "N/A", 
-                        s.department || "N/A",
-                        new Date(s.marked_time).toLocaleString(),
-                        s.status,
-                        s.confidence ? `${s.confidence}%` : "N/A"
-                    ].map(val => `"${val}"`));
-                });
+                // Use SheetJS for proper .xlsx export
+                const xlsxData: AttendanceRow[] = data.map((s: any) => ({
+                    name: s.name,
+                    register_number: s.register_number,
+                    class_name: s.class_name || "N/A",
+                    department: s.department || "N/A",
+                    date: s.date || date,
+                    period: s.period || "LIVE_SESSION",
+                    marked_time: s.marked_time,
+                    status: s.status,
+                    confidence: s.confidence,
+                }));
 
-                const blob = new Blob([rows.map(e => e.join(",")).join("\n")], { type: 'text/csv;charset=utf-8;' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `attendance_report_${date}.csv`;
-                a.click();
-                URL.revokeObjectURL(url);
-                showToast(`✅ Exported ${data.length} records to CSV`);
+                exportDailyXlsx(xlsxData, date);
+                showToast(`Exported ${data.length} records to Excel (.xlsx)`);
             } catch (err) {
-                showToast("❌ Export failed. AI service unreachable.");
+                showToast("Export failed. AI service unreachable.");
             }
         } else {
-            showToast(`📥 PDF Export coming soon...`);
+            showToast("PDF Export coming soon...");
         }
     };
 

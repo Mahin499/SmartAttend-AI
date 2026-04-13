@@ -4,6 +4,8 @@ import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import { Download, Search, ChevronLeft, ChevronRight, FileSpreadsheet, X, Clock } from "lucide-react";
 import { getInsforgeClient } from "@/utils/insforge/client";
+import { AI_REPORT_ENDPOINT } from "@/utils/ai/service";
+import { exportPeriodWiseXlsx, type AttendanceRow } from "@/utils/export-xlsx";
 
 const PERIODS = ["All Periods", "P1 (09:00-10:00)", "P2 (10:00-11:00)", "P3 (11:00-12:00)", "P4 (12:00-01:00)"];
 const CLASSES = ["All Classes", "CS-Batch-A", "CS-Batch-B", "CS-Batch-C"];
@@ -91,10 +93,35 @@ export default function PeriodReportPage() {
                         <p className="text-slate-500 dark:text-slate-400 mt-1">Detailed breakdown by class period and time slot</p>
                     </div>
                     <div className="flex gap-3">
-                        <button onClick={() => showToast("📥 Exporting PDF... (demo mode)")} className="flex items-center gap-2 px-4 py-2 border border-border-light dark:border-slate-700 rounded-lg text-slate-700 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-sm font-medium shadow-sm">
+                        <button onClick={() => showToast("PDF Export coming soon...")} className="flex items-center gap-2 px-4 py-2 border border-border-light dark:border-slate-700 rounded-lg text-slate-700 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-sm font-medium shadow-sm">
                             <Download size={16} /> Export PDF
                         </button>
-                        <button onClick={() => showToast("📊 Exporting Excel... (demo mode)")} className="flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition-colors text-sm font-medium shadow-sm">
+                        <button onClick={async () => {
+                            try {
+                                const res = await fetch(`${AI_REPORT_ENDPOINT}?date=${date}`);
+                                const result = await res.json();
+                                const data = result.data;
+                                if (!data || data.length === 0) {
+                                    showToast("No data available to export for this date.");
+                                    return;
+                                }
+                                const xlsxData: AttendanceRow[] = data.map((s: any) => ({
+                                    name: s.name,
+                                    register_number: s.register_number,
+                                    class_name: s.class_name || "N/A",
+                                    department: s.department || "N/A",
+                                    date: s.date || date,
+                                    period: s.period || "LIVE_SESSION",
+                                    marked_time: s.marked_time,
+                                    status: s.status,
+                                    confidence: s.confidence,
+                                }));
+                                exportPeriodWiseXlsx(xlsxData, date);
+                                showToast(`Exported ${data.length} records to Excel (.xlsx)`);
+                            } catch {
+                                showToast("Export failed. AI service unreachable.");
+                            }
+                        }} className="flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition-colors text-sm font-medium shadow-sm">
                             <FileSpreadsheet size={16} /> Export Excel
                         </button>
                     </div>
