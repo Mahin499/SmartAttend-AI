@@ -87,25 +87,7 @@ export default function MonthlyReportPage() {
     const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
     const pageData = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE);
 
-                const formatted = Array.from(map.values()).map((s: any) => ({
-                    ...s,
-                    pct: s.total > 0 ? Math.round(((s.present + s.late) / s.total) * 100) : 0
-                }));
-                formatted.sort((a, b) => a.name.localeCompare(b.name));
-                setAllData(formatted);
-            }
-        };
-        fetchData();
-    }, [month, year]);
 
-    const filtered = useMemo(() => allData.filter(s => {
-        if (search && !s.name.toLowerCase().includes(search.toLowerCase()) && !s.reg.includes(search)) return false;
-        if (classFilter !== "All Classes" && s.class !== classFilter) return false;
-        return true;
-    }), [allData, search, classFilter]);
-
-    const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
-    const pageData = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE);
 
     return (
         <div className="flex-1 overflow-y-auto w-full relative">

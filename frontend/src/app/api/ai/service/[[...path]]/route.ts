@@ -57,6 +57,11 @@ async function proxyToAiService(request: NextRequest, context: RouteContext) {
     headers.delete("host");
     headers.delete("content-length");
     headers.set("ngrok-skip-browser-warning", "true");
+    
+    // Inject API key if routing to Deno edge function
+    if (!process.env.AI_SERVICE_URL && !process.env.NEXT_PUBLIC_AI_SERVICE_URL && process.env.GEMINI_API_KEY) {
+        headers.set("x-gemini-key", process.env.GEMINI_API_KEY);
+    }
 
     const init: RequestInit = {
         method: request.method,

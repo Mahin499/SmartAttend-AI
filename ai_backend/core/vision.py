@@ -2,17 +2,22 @@ import logging
 import cv2
 import numpy as np
 import base64
+from core.config import config
 
 logger = logging.getLogger(__name__)
 
 # Try importing InsightFace, but provide a graceful fallback
 try:
     from insightface.app import FaceAnalysis
+    # Read model variant from config, fallback to buffalo_l
+    model_cfg = config.get("model", {})
+    variant = model_cfg.get("variant", "buffalo_l")
+    
     # Initialize the ArcFace model for feature extraction
-    app = FaceAnalysis(name="buffalo_l", providers=['CPUExecutionProvider'])
+    app = FaceAnalysis(name=variant, providers=['CPUExecutionProvider'])
     app.prepare(ctx_id=0, det_size=(640, 640))
     INSIGHTFACE_AVAILABLE = True
-    logger.info("InsightFace loaded successfully.")
+    logger.info(f"InsightFace ({variant}) loaded successfully.")
 except Exception as e:
     INSIGHTFACE_AVAILABLE = False
     logger.warning(f"Failed to load InsightFace ({e}). Face encodings will be mocked for demo purposes.")

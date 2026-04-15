@@ -1,0 +1,55 @@
+{
+  "model": {
+    "name": "InsightFace",
+    "variant": "buffalo_l",
+    "embedding_size": 512,
+    "distance_metric": "cosine"
+  },
+  "detection": {
+    "enable": true,
+    "max_faces": 5,
+    "confidence_threshold": 0.5,
+    "show_landmarks": true,
+    "draw_bbox": true
+  },
+  "recognition": {
+    "match_threshold": 0.55,
+    "high_confidence_threshold": 0.70,
+    "auto_approve": true,
+    "unknown_label": "Unknown"
+  },
+  "live_session": {
+    "mode": "webcam",
+    "fps": 15,
+    "real_time": true,
+    "display": {
+      "show_confidence": true,
+      "show_status": "LIVE",
+      "face_counter": true
+    }
+  },
+  "database": {
+    "type": "image_folder",
+    "path": "./face_database/",
+    "format": "jpg/png",
+    "update_embeddings": true
+  },
+  "attendance": {
+    "enable": true,
+    "mark_once_per_day": true,
+    "fields": ["name", "date", "time", "confidence"],
+    "report": {
+      "format": "json",
+      "path": "./attendance_report.json"
+    },
+    "excel": {
+      "format": "xlsx",
+      "path": "./attendance.xlsx"
+    }
+  },
+  "alerts": {
+    "enable": true,
+    "unknown_face": true,
+    "multiple_faces_per_student": false
+  }
+}

@@ -49,7 +49,16 @@ export class DemoAIService {
     const labeledDescriptors = await Promise.all(
       students.map(async (student) => {
         try {
-          const img = await faceapi.fetchImage(student.photo_url);
+          // Bypass faceapi.fetchImage strict MIME checking (fixes 'octet-stream' errors)
+          const res = await fetch(student.photo_url);
+          if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+          const blob = await res.blob();
+          const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+              const image = new Image();
+              image.onload = () => resolve(image);
+              image.onerror = reject;
+              image.src = URL.createObjectURL(blob);
+          });
           const detection = await faceapi
             .detectSingleFace(img)
             .withFaceLandmarks()

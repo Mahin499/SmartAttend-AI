@@ -11,6 +11,7 @@ import logging
 import numpy as np
 import time
 from datetime import datetime
+from core.config import config
 
 try:
     import pandas as pd
@@ -42,8 +43,22 @@ marked_uploaded: set = set()
 # Cache for student embeddings
 embedding_cache = {"data": [], "last_sync": 0}
 CACHE_TTL = 300  # refreshed explicitly after enrollment/re-encoding
-MATCH_THRESHOLD = 0.55
-UNKNOWN_LABEL = "Unknown"
+
+cfg_rec = config.get("recognition", {})
+MATCH_THRESHOLD = cfg_rec.get("match_threshold", 0.55)
+HIGH_CONF_THRESHOLD = cfg_rec.get("high_confidence_threshold", 0.70)
+UNKNOWN_LABEL = cfg_rec.get("unknown_label", "Unknown")
+
+cfg_live = config.get("live_session", {})
+LIVE_FPS = cfg_live.get("fps", 15)
+
+cfg_db = config.get("database", {})
+DB_PATH = cfg_db.get("path", "./face_database/")
+
+cfg_attn = config.get("attendance", {})
+EXCEL_PATH = cfg_attn.get("excel", {}).get("path", "attendance_uploads.xlsx")
+CSV_PATH = EXCEL_PATH.replace(".xlsx", ".csv")
+
 DEFAULT_PERIOD = "LIVE_SESSION"
 INVALID_CLASS_IDS = {"", "DEFAULT", "DEFAULT_CLASS_ID", "LIVE_SESSION"}
 
@@ -251,6 +266,9 @@ def record_match(face_result: dict, class_id: str, marked_attendance: set[str], 
     if not matched_id or matched_id in marked_attendance:
         return
 
+    if confidence < HIGH_CONF_THRESHOLD:
+        return
+
     if not is_valid_class_id(class_id):
         logger.warning(
             "Skipping attendance write for %s because class_id '%s' is not a valid UUID.",
@@ -283,7 +301,7 @@ def record_match(face_result: dict, class_id: str, marked_attendance: set[str], 
 
 def log_attendance_excel(name: str, confidence: float):
     if pd is None:
-        csv_filename = "attendance_uploads.csv"
+        csv_filename = CSV_PATH
         row = f"{name},{datetime.now().strftime('%Y-%m-%d %H:%M:%S')},{confidence*100:.1f}%\n"
         if not os.path.exists(csv_filename):
             with open(csv_filename, "w", encoding="utf-8") as f:
@@ -294,7 +312,7 @@ def log_attendance_excel(name: str, confidence: float):
                 f.write(row)
         return
 
-    filename = "attendance_uploads.xlsx"
+    filename = EXCEL_PATH
     record = {
         "Name": [name],
         "Time": [datetime.now().strftime("%Y-%m-%d %H:%M:%S")],
@@ -455,7 +473,7 @@ async def generate_frames(class_id: str = "DEFAULT_CLASS_ID"):
         yield (b'--frame\r\n'
                b'Content-Type: image/jpeg\r\n\r\n' + buffer.tobytes() + b'\r\n')
 
-        await asyncio.sleep(0.01)
+        await asyncio.sleep(1.0 / max(1, LIVE_FPS))
 
 
 # ── Routes ─────────────────────────────────────────────────────────────────────
